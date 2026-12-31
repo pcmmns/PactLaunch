@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "description": "Portable Solana token reports, watchlists, and devnet creator tools",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22.13.0" },
   "scripts": {

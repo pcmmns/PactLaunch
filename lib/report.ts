@@ -39,6 +39,29 @@ export function number(n?: number | null, compact = true) {
 }
 export const pct = (v?: number | null) =>
   v == null || !Number.isFinite(v) ? '—' : v > 0 && v < 0.01 ? '<0.01%' : v.toFixed(2) + '%'
+type Pool = { address?: string; kind: string; locked: number | null }
+const partiallyUnlocked = (pools?: Pool[]) => !!pools?.some((p) => p.locked != null && p.locked < 80)
+function poolSummary(pools?: Pool[]) {
+  if (!pools?.length) return ''
+  return (
+    ' Pools: ' +
+    pools.map((p) => (p.kind || 'Pool') + ' ' + short(p.address || '', 4) + ' ' + pct(p.locked as number) + ' locked').join('; ') +
+    '.'
+  )
+}
+type Locker = { kind: string; unlockAt: number | null }
+const DAY = 86_400_000
+const lockExpiring = (l?: Locker[], now = Date.now()) => !!l?.some((x) => x.unlockAt != null && x.unlockAt < now + 30 * DAY)
+function lockerSummary(l?: Locker[], now = Date.now()) {
+  if (!l?.length) return ''
+  return (
+    ' Lockers: ' +
+    l
+      .map((x) => x.kind + (x.unlockAt == null ? ' (no unlock date stated)' : (x.unlockAt < now ? ' (unlock date passed ' : ' (unlocks ') + new Date(x.unlockAt).toISOString().slice(0, 10) + ')'))
+      .join('; ') +
+    '.'
+  )
+}
 export function explain(m: string, input: Bundle, archive = false) {
   const data: Bundle = archive && m === PACT ? baseline : input
   const a = data.chain?.v || {},
@@ -218,11 +241,14 @@ export function explain(m: string, input: Bundle, archive = false) {
         : liquidity == null
           ? 'Unknown'
           : 'Lock unknown',
-    tone: reserve ? 'info' : r.lp == null ? 'unknown' : r.lp < 80 ? 'warn' : 'info',
+    tone:
+      reserve ? 'info' : r.lp == null ? 'unknown' : r.lp < 80 || partiallyUnlocked(r.pools) || lockExpiring(r.lockers) ? 'warn' : 'info',
     detail: reserve
       ? 'A Pump.fun curve account holds inventory. Its token balance is not a dollar liquidity figure.'
       : r.lp != null
-        ? 'RugCheck aggregate LP lock estimate. Coverage and unlock dates may vary by pool.'
+        ? 'RugCheck aggregate LP lock estimate. Coverage and unlock dates may vary by pool, and pools under about $1,000 are not analyzed.' +
+          poolSummary(r.pools) +
+          lockerSummary(r.lockers)
         : 'No confirmed lock percentage. Reported pool liquidity alone does not establish a lock.',
   })
   if (j.sus || r.rugged)

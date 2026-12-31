@@ -8,6 +8,7 @@ import {
   LockKeyhole,
   ScrollText,
   BookOpen,
+  ShieldCheck,
 } from 'lucide-react'
 import type { Draft } from '../lib/book'
 import { Coin } from './coin'
@@ -30,6 +31,7 @@ export function Launchpad({
   const code = symbol.trim().replace(/^\$/, '')
   const ticker = code.toUpperCase()
   const validTicker = /^[a-zA-Z0-9]{2,10}$/.test(code)
+  const nameBytes = new TextEncoder().encode(name.trim()).length
   return (
     <div
       className="pad"
@@ -45,7 +47,7 @@ export function Launchpad({
               Vouch<b>Forge</b>
             </span>
           </a>
-          <nav id="padNav" className={menu ? 'expanded' : ''} aria-label="Main">
+          <nav id="padNav" className={menu ? 'expanded' : ''} aria-label="Main" onClick={() => toggle(false)}>
             <a href="./" aria-current="page">
               Launchpad
             </a>
@@ -78,14 +80,14 @@ export function Launchpad({
                   <path fill="#88acf9" d="M0 7H18L22 11H4Z" />
                   <path fill="#ba87ff" d="M4 14H22L18 18H0Z" />
                 </svg>
-                Solana devnet
+                Live launchpad in development
               </div>
               <h1 id="padTitle">
                 Launch your token
                 <br />
                 on <span>Solana.</span>
               </h1>
-              <p>Define your supply, plan vesting and test your first mint with devnet SOL.</p>
+              <p>Define your supply, plan vesting and preview your first mint.</p>
               <form
                 autoComplete="off"
                 onSubmit={(e) => {
@@ -98,7 +100,10 @@ export function Launchpad({
                 }}
               >
                 <label>
-                  Token name
+                  <span className="padLabel">
+                    Token name
+                    <em className={nameBytes > 32 ? 'over' : ''}>{nameBytes}/32</em>
+                  </span>
                   <input
                     placeholder="Your token name"
                     value={name}
@@ -110,7 +115,12 @@ export function Launchpad({
                   />
                 </label>
                 <label>
-                  Ticker
+                  <span className="padLabel">
+                    Ticker
+                    <em className={symbol.trim() && !validTicker ? 'over' : ''}>
+                      {symbol.trim() && !validTicker ? '2–10 A–Z, 0–9' : ''}
+                    </em>
+                  </span>
                   <input
                     placeholder="TOKEN"
                     value={symbol}
@@ -126,7 +136,7 @@ export function Launchpad({
                 <button type="submit">
                   Start a launch <ArrowRight size={18} />
                 </button>
-                <small>No wallet needed to draft. Test tokens only.</small>
+                <small>No wallet needed to draft.</small>
               </form>
             </div>
             <Coin ticker={validTicker ? ticker : ''} />
@@ -139,9 +149,9 @@ export function Launchpad({
             </div>
             <div>
               <h2 id="projectTitle">
-                VouchForge <span>Devnet preview</span>
+                VouchForge <span>Live launchpad in development</span>
               </h2>
-              <p>Mainnet launches are not available yet. Draft and test your launch on Solana devnet.</p>
+              <p>We're working on the live launchpad. Mainnet launches are not available yet, so draft and preview your launch now.</p>
             </div>
           </div>
         </section>
@@ -163,10 +173,62 @@ export function Launchpad({
           <button onClick={() => nav('Guide')}>
             <BookOpen />
             <span>
-              <strong>Read the guide</strong>Learn how to test a mint on devnet.
+              <strong>Read the guide</strong>Learn how to preview a mint.
             </span>
             <ArrowUpRight />
           </button>
+        </section>
+        <section className="padWidth padSteps" aria-labelledby="stepsTitle">
+          <h2 id="stepsTitle">How a launch works</h2>
+          <ol>
+            <li>
+              <b>1</b>
+              <span>
+                <strong>Draft</strong>Name your token, set the supply and declare vesting. No wallet needed.
+              </span>
+            </li>
+            <li>
+              <b>2</b>
+              <span>
+                <strong>Preview</strong>See every account, cost and authority from a simulation before you sign.
+              </span>
+            </li>
+            <li>
+              <b>3</b>
+              <span>
+                <strong>Launch and verify</strong>Sign with a test wallet, then check the saved receipt on Solana Explorer.
+              </span>
+            </li>
+          </ol>
+        </section>
+        <section className="padWidth padTrust" aria-labelledby="trustTitle">
+          <h2 id="trustTitle">What holders can verify on-chain</h2>
+          <ul>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>Fixed supply</strong>Minted once, then mint authority is revoked in the same transaction.
+              </span>
+            </li>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>No freeze power</strong>The token has no freeze authority.
+              </span>
+            </li>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>Locked metadata</strong>Token-2022 launches revoke the metadata update authority.
+              </span>
+            </li>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>Signed commitment</strong>A memo records the creator's public statement.
+              </span>
+            </li>
+          </ul>
         </section>
       </main>
     </div>

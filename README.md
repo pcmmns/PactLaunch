@@ -78,4 +78,4 @@ See [public devnet results](docs/DEVNET_EVIDENCE.md) and [release controls and p
 
 [Solana RPC](https://solana.com/docs/rpc) · [Jupiter](https://dev.jup.ag/) · [DEX Screener](https://docs.dexscreener.com/api/reference) · [GeckoTerminal](https://api.geckoterminal.com/docs/index.html) · [RugCheck](https://api.rugcheck.xyz/swagger/index.html) · [Solscan](https://solscan.io/) · [Pump.fun](https://pump.fun/)
 
-Fonts are distributed with their individual license files under public/type. The devnet build emits its third-party notices. Original brand assets retain their existing ownership.
+The source code is released under the [MIT License](LICENSE). Fonts are distributed with their individual license files under public/type. The devnet build emits its third-party notices. Original brand assets (name, logo and artwork) are not covered by the MIT License and retain their existing ownership.

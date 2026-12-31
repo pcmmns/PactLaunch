@@ -23,6 +23,7 @@
     "typescript": "5.9.3"
   },
   "private": true,
+  "license": "MIT",
   "overrides": {
     "@coral-xyz/anchor@0.31.1": {
       "toml": "5.0.1"

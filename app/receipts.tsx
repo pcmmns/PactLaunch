@@ -178,6 +178,11 @@ export function Receipts({ book }: { book: Book }) {
               <Download size={14} /> Save receipt
             </button>
             <Link href={explorer(x.signature)}>Explorer</Link>
+            {x.intent.kind === 'launch' && x.status === 'finalized' && (
+              <a className="btn" href={'?launch=' + encodeURIComponent(x.mint)}>
+                Share launch page
+              </a>
+            )}
           </div>
         </details>
       ))}
