@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { formatSupply, isFixedSupply, parseMint } from '../lib/launchcheck'
+import { entryView } from '../app/page'
+import { USDC } from '../lib/feeds'
+
+const TOKEN_2022 = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
+
+function mint({ authority = false, freeze = false, supply = 1_000_000_000n, decimals = 6, size = 82 } = {}) {
+  const data = new Uint8Array(size)
+  const view = new DataView(data.buffer)
+  if (authority) view.setUint32(0, 1, true)
+  view.setBigUint64(36, supply, true)
+  data[44] = decimals
+  data[45] = 1
+  if (freeze) view.setUint32(46, 1, true)
+  return data
+}
+
+test('a revoked mint and no freeze authority read as a fixed supply, with extensions allowed', () => {
+  const facts = parseMint(mint({ size: 200 }), TOKEN_2022)
+  assert.equal(facts.program, 'Token-2022')
+  assert.equal(isFixedSupply(facts), true)
+  assert.equal(formatSupply(facts.supply, facts.decimals), '1,000')
+})
+
+test('an active mint or freeze authority is not verified, and bad owners or data are rejected', () => {
+  assert.equal(isFixedSupply(parseMint(mint({ authority: true }), TOKEN_2022)), false)
+  assert.equal(isFixedSupply(parseMint(mint({ freeze: true }), TOKEN_2022)), false)
+  assert.throws(() => parseMint(mint(), '11111111111111111111111111111111'), /not a Solana token mint/)
+  assert.throws(() => parseMint(new Uint8Array(10), TOKEN_2022), /not initialized/)
+})
+
+test('supply formatting keeps fractions and large values exact', () => {
+  assert.equal(formatSupply(1_234_567n, 6), '1.234567')
+  assert.equal(formatSupply(18_446_744_073_709_551_615n, 0), '18,446,744,073,709,551,615')
+})
+
+test('a launch link opens the verification page only for a valid mint', () => {
+  assert.deepEqual(entryView('?launch=' + USDC), { view: 'Launch', launch: USDC })
+  assert.equal(entryView('?launch=nope').view, 'Launchpad')
+})

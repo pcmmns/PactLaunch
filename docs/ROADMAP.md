@@ -11,6 +11,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Mainnet read-only scanner: PactCheck, PactScore, PactWatch and exportable reports.
 - Static Pages release with integrity verification and a pause control for devnet signing.
 - Mobile menu fix and contributor guide.
+- Shareable launch verification page (`?launch=MINT`) that reads mint and freeze authority from the chain, with a link from finalized launch receipts.
 
 ## In progress
 
@@ -19,7 +20,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 
 ## Next
 
-- Shareable launch page with a verification badge.
+- Verify metadata authority and content on the shared launch page.
 - Liquidity lock or burn evidence in reports.
 - Pre-launch holder distribution and sniper checks.
 - Image and link validation for token metadata.

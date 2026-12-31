@@ -565,3 +565,79 @@
   color: #effafa;
   margin-bottom: 3px;
 }
+
+.padLaunch {
+  padding: 40px 0 72px;
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.padLaunch h1 {
+  font:
+    700 32px Manrope,
+    sans-serif;
+  margin: 0;
+  color: #effafa;
+}
+.padLaunch code {
+  word-break: break-all;
+  color: #a6bbbd;
+}
+.padBack {
+  color: #a6bbbd;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.padVerdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  border: 1px solid #ffffff22;
+}
+.padVerdict.good,
+.padFacts li.good {
+  color: #45e8dc;
+  border-color: #45e8dc66;
+}
+.padVerdict.bad,
+.padFacts li.bad {
+  color: #ffb690;
+  border-color: #ffb69066;
+}
+.padFacts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  color: #cfe0e1;
+}
+.padFacts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.padFine {
+  color: #8fa5a7;
+  font-size: 13px;
+  max-width: 560px;
+}
+.padShare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.padShare button,
+.padShare a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #ffffff36;
+  border-radius: 9px;
+  padding: 10px 14px;
+  color: #effafa;
+}

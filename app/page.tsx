@@ -49,6 +49,7 @@ import { Studio, Profile, Promises, Locks } from './studio'
 import { Receipts } from './receipts'
 import { PactDisclosures } from './pact'
 import { Launchpad, type TokenIdentity } from './launchpad'
+import { LaunchPage } from './launch'
 
 const menus = [
   {
@@ -249,6 +250,8 @@ const paths = new Map([
 
 export function entryView(search: string) {
   const params = new URLSearchParams(search)
+  const launch = params.get('launch')
+  if (launch && valid(launch)) return { view: 'Launch', launch }
   const mint = params.get('mint')
   if (mint) {
     const display = mint.slice(0, 80)
@@ -262,6 +265,7 @@ export function entryView(search: string) {
 export default function Page() {
   const { book, setBook, status, ready } = useBook()
   const [launchSeed, setLaunchSeed] = useState<TokenIdentity>()
+  const [launched, setLaunched] = useState('')
   const [view, setView] = useState('Launchpad'),
     [tab, setTab] = useState('Checks'),
     [m, mint] = useState(USDC),
@@ -305,6 +309,7 @@ export default function Page() {
     const url = new URL(location.href)
     url.searchParams.delete('report')
     url.searchParams.delete('view')
+    url.searchParams.delete('launch')
     if (s !== 'Overview' && s !== 'PactCheck') url.searchParams.delete('mint')
     if ((s === 'Overview' || s === 'PactCheck') && !err) url.searchParams.set('mint', m)
     const path = [...paths].find(([, v]) => v === s)
@@ -354,6 +359,7 @@ export default function Page() {
     function restore() {
       const route = entryView(location.search)
       setLaunchSeed(undefined)
+      setLaunched(route.launch || '')
       setView(route.view)
       toggle(false)
       showExport(false)
@@ -465,6 +471,7 @@ export default function Page() {
       )
     if (t === 'print') setTimeout(() => window.print(), 60)
   }
+  if (view === 'Launch' && launched) return <LaunchPage mint={launched} nav={nav} />
   if (view === 'Launchpad')
     return (
       <Launchpad
