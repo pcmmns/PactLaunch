@@ -11,6 +11,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: Verify published devnet preview
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import re
+          import urllib.request
+          import uuid
+
+          base = 'https://pcmmns.github.io/vouchforge-devnet-test/'
+          def get(path):
+              with urllib.request.urlopen(base + path, timeout=20) as response:
+                  if response.status != 200 or response.geturl() != base + path:
+                      raise RuntimeError('Preview response was redirected or unavailable')
+                  return response.read()
+          html = get('').decode()
+          match = re.search(r'<script type="module" crossorigin src="\./(assets/index-[\w-]+\.js)" integrity="(sha384-[A-Za-z0-9+/=]+)"', html)
+          if not match:
+              raise RuntimeError('Preview entry and integrity are missing')
+          entry, expected = match.groups()
+          actual = 'sha384-' + base64.b64encode(hashlib.sha384(get(entry)).digest()).decode()
+          policy = get('signing-policy.txt?check=' + str(uuid.uuid4())).decode()
+          if actual != expected or policy != 'VouchForge devnet enabled ' + expected + '\n':
+              raise RuntimeError('Preview entry or devnet signing policy does not match')
+          print('Public devnet preview and enabled entry-bound signing policy verified.')
+          PY
       - name: Check devnet and Pump program
         run: |
           python3 - <<'PY'
