@@ -402,7 +402,12 @@ export async function buildLaunch(input: Launch): Promise<Preview> {
   if (uri !== '') {
     if (classic) throw Error('Classic SPL mode does not support a metadata URI.');
     label(uri, 160, 'URI');
-    const url = new URL(uri);
+    let url: URL;
+    try {
+      url = new URL(uri);
+    } catch {
+      throw Error('Use a public HTTPS metadata URL.');
+    }
     if (url.protocol !== 'https:' || url.username || url.password)
       throw Error('Use a public HTTPS metadata URL.');
   }

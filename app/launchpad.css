@@ -472,3 +472,38 @@
     gap: 3px;
   }
 }
+
+.padTrust {
+  padding: 0 0 56px;
+}
+.padTrust h2 {
+  font:
+    700 20px Manrope,
+    sans-serif;
+  color: #effafa;
+  margin: 0 0 18px;
+}
+.padTrust ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+.padTrust li {
+  display: flex;
+  gap: 12px;
+  line-height: 1.55;
+  color: #a6bbbd;
+}
+.padTrust li > svg {
+  color: #45e8dc;
+  flex: none;
+  margin-top: 2px;
+}
+.padTrust strong {
+  display: block;
+  color: #effafa;
+  margin-bottom: 3px;
+}

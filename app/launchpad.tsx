@@ -8,6 +8,7 @@ import {
   LockKeyhole,
   ScrollText,
   BookOpen,
+  ShieldCheck,
 } from 'lucide-react'
 import type { Draft } from '../lib/book'
 import { Coin } from './coin'
@@ -167,6 +168,35 @@ export function Launchpad({
             </span>
             <ArrowUpRight />
           </button>
+        </section>
+        <section className="padWidth padTrust" aria-labelledby="trustTitle">
+          <h2 id="trustTitle">What holders can verify on-chain</h2>
+          <ul>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>Fixed supply</strong>Minted once, then mint authority is revoked in the same transaction.
+              </span>
+            </li>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>No freeze power</strong>The token has no freeze authority.
+              </span>
+            </li>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>Locked metadata</strong>Token-2022 launches revoke the metadata update authority.
+              </span>
+            </li>
+            <li>
+              <ShieldCheck size={18} />
+              <span>
+                <strong>Signed commitment</strong>A memo records the creator's public statement.
+              </span>
+            </li>
+          </ul>
         </section>
       </main>
     </div>
