@@ -12,6 +12,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Static Pages release with integrity verification and a pause control for devnet signing.
 - Mobile menu fix and contributor guide.
 - Per-pool liquidity lock evidence in token reports; a partly unlocked pool now warns even when the aggregate is high.
+- MIT repository license for source code (owner to confirm; brand assets excluded).
 - Shareable launch verification page (`?launch=MINT`) that reads mint and freeze authority from the chain, with a link from finalized launch receipts.
 
 ## In progress
@@ -25,7 +26,6 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Burned LP evidence and lock expiry dates in reports.
 - Pre-launch holder distribution and sniper checks.
 - Image and link validation for token metadata.
-- Choose and add a repository license.
 
 ## Later, needs review first
 
