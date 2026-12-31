@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, BadgeCheck, CircleAlert, ExternalLink, Share2 } from 'lucide-react'
 import {
   fetchConcentration,
+  fetchEarlyBuyers,
   fetchMetadataReview,
   fetchMint,
   formatSupply,
   isFixedSupply,
   type Concentration,
+  type EarlyBuyers,
   type MetadataReview,
   type MintFacts,
 } from '../lib/launchcheck'
@@ -18,13 +20,18 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
   const [state, setState] = useState<State>({})
   const [copied, setCopied] = useState(false)
   const [review, setReview] = useState<Review>()
+  const [early, setEarly] = useState<EarlyBuyers | null>(null)
   useEffect(() => {
     const abort = new AbortController()
     setState({})
     setReview(undefined)
+    setEarly(null)
     fetchMint(mint, abort.signal)
       .then((facts) => {
         setState({ facts })
+        fetchEarlyBuyers(mint, facts.supply, abort.signal)
+          .then((e) => !abort.signal.aborted && setEarly(e))
+          .catch(() => undefined)
         if (facts.metadata?.uri)
           fetchMetadataReview(facts.metadata.uri, abort.signal)
             .then((r) => !abort.signal.aborted && setReview(r))
@@ -98,6 +105,12 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
               {holders && (
                 <li className={holders.top >= 20 ? 'bad' : ''}>
                   Largest token account holds {holders.top.toFixed(2)}%. Top 10 hold {holders.top10.toFixed(2)}%.
+                </li>
+              )}
+              {early && (
+                <li className={early.count >= 3 || early.share >= 30 ? 'bad' : ''}>
+                  {early.count} of {early.checked} checked top accounts were first active within moments of the mint
+                  and hold {early.share.toFixed(2)}%. This can include the creator and snipers.
                 </li>
               )}
               <li>Network: Solana devnet</li>

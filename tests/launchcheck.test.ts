@@ -81,3 +81,10 @@ test('metadata review accepts public HTTPS links and flags unsafe or missing fie
   assert.equal(publicHttps('https://localhost/x'), null)
   assert.deepEqual(reviewMetadata([]).problems, ['Metadata is not a JSON object.'])
 })
+
+test('early buyers count accounts first active near the mint and ignore unknown history', async () => {
+  const { earlyBuyers } = await import('../lib/launchcheck')
+  assert.deepEqual(earlyBuyers(100, [100, 103, 500, null], [40n, 20n, 30n, 5n], 100n), { count: 2, checked: 3, share: 60 })
+  assert.equal(earlyBuyers(100, [null], [1n], 100n), null)
+  assert.equal(earlyBuyers(100, [101], [1n], 0n), null)
+})

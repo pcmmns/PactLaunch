@@ -194,3 +194,57 @@ export async function fetchMetadataReview(uri: string, signal?: AbortSignal): Pr
     return { problems: ['Metadata is not valid JSON.'], image: null, links: [] }
   }
 }
+
+export type EarlyBuyers = { count: number; checked: number; share: number }
+
+const EARLY_SLOTS = 5
+
+/** Large accounts whose first activity came within a few slots of the mint's first activity. Includes creator accounts. */
+export function earlyBuyers(
+  mintSlot: number,
+  firstSlots: (number | null)[],
+  amounts: bigint[],
+  supply: bigint,
+): EarlyBuyers | null {
+  if (supply <= 0n || !Number.isSafeInteger(mintSlot) || firstSlots.length !== amounts.length) return null
+  let count = 0
+  let held = 0n
+  let checked = 0
+  firstSlots.forEach((slot, i) => {
+    if (slot == null) return
+    checked++
+    if (slot - mintSlot <= EARLY_SLOTS) {
+      count++
+      held += amounts[i]
+    }
+  })
+  if (!checked) return null
+  return { count, checked, share: Math.min(100, Number((held * 10000n) / supply) / 100) }
+}
+
+/** Oldest confirmed slot for an address, or null when its history is too long to page through. */
+async function oldestSlot(address: string, signal?: AbortSignal): Promise<number | null> {
+  let before: string | undefined
+  for (let page = 0; page < 3; page++) {
+    const body = await call('getSignaturesForAddress', [address, { limit: 1000, commitment: 'confirmed', ...(before && { before }) }], signal)
+    const rows = body?.result
+    if (!Array.isArray(rows)) return null
+    if (!rows.length) return null
+    const last = rows[rows.length - 1]
+    if (rows.length < 1000) return Number.isSafeInteger(last?.slot) ? last.slot : null
+    before = last?.signature
+    if (typeof before !== 'string') return null
+  }
+  return null
+}
+
+export async function fetchEarlyBuyers(mint: string, supply: bigint, signal?: AbortSignal): Promise<EarlyBuyers | null> {
+  const body = await call('getTokenLargestAccounts', [mint, { commitment: 'confirmed' }], signal)
+  const rows = (Array.isArray(body?.result?.value) ? body.result.value : []).slice(0, 10)
+  const accounts = rows.filter((x: any) => typeof x?.address === 'string' && typeof x?.amount === 'string' && /^\d+$/.test(x.amount))
+  if (!accounts.length) return null
+  const mintSlot = await oldestSlot(mint, signal)
+  if (mintSlot == null) return null
+  const firstSlots = await Promise.all(accounts.map((x: any) => oldestSlot(x.address, signal).catch(() => null)))
+  return earlyBuyers(mintSlot, firstSlots, accounts.map((x: any) => BigInt(x.amount)), supply)
+}

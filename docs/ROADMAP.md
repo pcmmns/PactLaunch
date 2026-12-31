@@ -14,6 +14,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Per-pool liquidity lock evidence in token reports; a partly unlocked pool now warns even when the aggregate is high.
 - Launch page checks Token-2022 metadata pointer, on-mint storage and update authority.
 - Launch page reviews Token-2022 metadata JSON fields and flags non-public or non-HTTPS image and links.
+- Launch page flags top holder accounts first active within a few slots of the mint (heuristic; includes creator accounts).
 - MIT repository license for source code (owner to confirm; brand assets excluded).
 - Shareable launch verification page (`?launch=MINT`) that reads mint and freeze authority from the chain, with a link from finalized launch receipts.
 
@@ -26,7 +27,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 
 - Verify metadata content on the shared launch page, and metadata authority for classic Token mints.
 - Burned LP evidence and lock expiry dates in reports.
-- Pre-launch holder distribution and sniper checks.
+- Stronger sniper checks (per-buyer transaction analysis); the launch page has a first-slot heuristic only.
 - Fetch and check the metadata image itself (type, size); links are format-checked only.
 
 ## Later, needs review first
