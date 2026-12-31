@@ -1,4 +1,4 @@
-import { Keypair, Transaction } from '@solana/web3.js';
+import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import { simulatePumpDevnet } from './types/pump.mjs';
 
 const endpoint = 'https://api.devnet.solana.com';
@@ -21,21 +21,22 @@ async function rpc(method, params = []) {
 if (await rpc('getGenesisHash') !== 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG')
   throw Error('Wrong network; this check only supports Solana devnet.');
 
-// These ephemeral keys exist only in this process and are never used to sign.
-const owner = Keypair.generate().publicKey.toBase58();
+// Simulation does not sign, submit, or debit the selected public devnet account.
+const largest = await rpc('getLargestAccounts', [{ commitment: 'confirmed' }]);
+const candidates = largest.value
+  .filter(({ address, lamports }) => lamports >= 100_000_000 && PublicKey.isOnCurve(new PublicKey(address)))
+  .map(({ address }) => address);
+if (!candidates.length) throw Error('No funded public devnet system-wallet candidates returned.');
+const accounts = await rpc('getMultipleAccounts', [
+  candidates, { commitment: 'confirmed', encoding: 'base64' },
+]);
+const index = accounts.value.findIndex((account) =>
+  account && !account.executable && account.owner === '11111111111111111111111111111111' &&
+  account.lamports >= 100_000_000,
+);
+if (index < 0) throw Error('No funded public devnet system wallet found for unsigned simulation.');
+const owner = candidates[index];
 const mint = Keypair.generate().publicKey.toBase58();
-const signature = await rpc('requestAirdrop', [owner, 100_000_000, { commitment: 'confirmed' }]);
-let funded = false;
-for (let attempt = 0; attempt < 30; attempt++) {
-  const status = (await rpc('getSignatureStatuses', [[signature], { searchTransactionHistory: true }])).value[0];
-  if (status?.err) throw Error('The devnet faucet transaction failed.');
-  if (status?.confirmationStatus === 'confirmed' || status?.confirmationStatus === 'finalized') {
-    funded = true;
-    break;
-  }
-  await new Promise((resolve) => setTimeout(resolve, 2000));
-}
-if (!funded) throw Error('The devnet faucet did not confirm funding in time.');
 
 const quote = await simulatePumpDevnet({
   name: 'VouchForge devnet test',
@@ -49,4 +50,4 @@ if (quote.network !== 'devnet' || quote.mint !== mint || quote.owner !== owner |
     transaction.signatures.length !== 2 || transaction.signatures.some(({ signature }) => signature !== null))
   throw Error('Unexpected unsigned Pump simulation result.');
 console.log(`Unsigned Pump create simulated. Estimated debit: ${quote.estimatedDebitLamports} test lamports.`);
-console.log('No user wallet or signed token transaction was used.');
+console.log('No wallet was connected, no funds were spent, and no token transaction was signed or submitted.');

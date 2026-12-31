@@ -52,6 +52,6 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
-      - name: Simulate an unsigned Pump creation using a devnet faucet
+      - name: Simulate an unsigned Pump creation using public devnet state
         working-directory: devkit
         run: node pump-live.mjs
