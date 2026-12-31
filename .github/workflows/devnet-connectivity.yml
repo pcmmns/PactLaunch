@@ -11,6 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: Measure policy cache headers over time
+        run: |
+          for i in 1 2 3 4; do
+            echo "--- request $i $(date -u +%T)"
+            curl -s -D - -o /dev/null "https://pcmmns.github.io/vouchforge-devnet-test/signing-policy.txt?check=$(cat /proc/sys/kernel/random/uuid)" |
+              grep -iE '^(HTTP|date|age|cache-control|x-cache|x-served-by|expires)'
+            sleep 25
+          done
       - name: Verify published devnet preview
         run: |
           python3 - <<'PY'
