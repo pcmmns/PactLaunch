@@ -2,24 +2,33 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, BadgeCheck, CircleAlert, ExternalLink, Share2 } from 'lucide-react'
 import {
   fetchConcentration,
+  fetchMetadataReview,
   fetchMint,
   formatSupply,
   isFixedSupply,
   type Concentration,
+  type MetadataReview,
   type MintFacts,
 } from '../lib/launchcheck'
 
 type State = { facts?: MintFacts; error?: string; holders?: Concentration | null }
+type Review = MetadataReview | 'unreadable'
 
 export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) => void }) {
   const [state, setState] = useState<State>({})
   const [copied, setCopied] = useState(false)
+  const [review, setReview] = useState<Review>()
   useEffect(() => {
     const abort = new AbortController()
     setState({})
+    setReview(undefined)
     fetchMint(mint, abort.signal)
       .then((facts) => {
         setState({ facts })
+        if (facts.metadata?.uri)
+          fetchMetadataReview(facts.metadata.uri, abort.signal)
+            .then((r) => !abort.signal.aborted && setReview(r))
+            .catch(() => !abort.signal.aborted && setReview('unreadable'))
         fetchConcentration(mint, facts.supply, abort.signal)
           .then((holders) => !abort.signal.aborted && setState({ facts, holders }))
           .catch(() => undefined)
@@ -78,6 +87,12 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
               ))}
               {facts.program === 'Token' && <li>Metadata authority not checked for classic Token mints.</li>}
               {facts.program === 'Token-2022' && !meta && <li>No on-chain metadata found.</li>}
+              {review === 'unreadable' && <li>Metadata file could not be read from this browser.</li>}
+              {review && review !== 'unreadable' && (
+                <li className={review.problems.length ? 'bad' : 'good'}>
+                  {review.problems.length ? 'Metadata issues: ' + review.problems.join(' ') : 'Metadata file and links look well formed.'}
+                </li>
+              )}
               <li>Supply: {formatSupply(facts.supply, facts.decimals)}</li>
               <li>Program: {facts.program}</li>
               {holders && (
@@ -88,7 +103,7 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
               <li>Network: Solana devnet</li>
             </ul>
             <p className="padFine">
-              This reads public chain data. Holder shares count token accounts, so one owner may hold several. Metadata checks cover authorities only. It does not verify the team, the metadata content or any off-chain claim.
+              This reads public chain data. Holder shares count token accounts, so one owner may hold several. Metadata checks cover authorities and the format of the file and its links. It does not verify the image itself, the team or any off-chain claim.
             </p>
             <div className="padShare">
               <button

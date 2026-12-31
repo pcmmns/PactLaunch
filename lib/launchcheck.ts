@@ -144,3 +144,53 @@ export async function fetchConcentration(
   const rows = body?.result?.value
   return concentration(Array.isArray(rows) ? rows.map((x: any) => x?.amount) : null, supply)
 }
+
+export type MetadataReview = { problems: string[]; image: string | null; links: string[] }
+
+const PRIVATE_HOST = /^(localhost|.*\.local|.*\.internal|\[.*\]|\d{1,3}(\.\d{1,3}){3})$/i
+
+/** Returns a normalized public HTTPS URL, or null for anything else. */
+export function publicHttps(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > 300) return null
+  try {
+    const u = new URL(value)
+    if (u.protocol !== 'https:' || u.username || u.password || PRIVATE_HOST.test(u.hostname)) return null
+    return u.href
+  } catch {
+    return null
+  }
+}
+
+/** Checks the off-chain JSON a token points at. It reports problems and never fetches the image. */
+export function reviewMetadata(json: unknown): MetadataReview {
+  const problems: string[] = []
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return { problems: ['Metadata is not a JSON object.'], image: null, links: [] }
+  const m = json as Record<string, unknown>
+  for (const key of ['name', 'symbol'] as const)
+    if (typeof m[key] !== 'string' || !m[key].trim()) problems.push(`Missing ${key}.`)
+  const image = publicHttps(m.image)
+  if (!m.image) problems.push('Missing image.')
+  else if (!image) problems.push('Image is not a public HTTPS URL.')
+  const links: string[] = []
+  for (const key of ['external_url', 'website', 'twitter', 'telegram'])
+    if (m[key] !== undefined && m[key] !== '') {
+      const link = publicHttps(m[key])
+      if (link) links.push(link)
+      else problems.push(`${key} is not a public HTTPS URL.`)
+    }
+  return { problems, image, links }
+}
+
+export async function fetchMetadataReview(uri: string, signal?: AbortSignal): Promise<MetadataReview> {
+  if (!publicHttps(uri)) return { problems: ['Metadata URI is not a public HTTPS URL.'], image: null, links: [] }
+  const timeout = AbortSignal.timeout(10_000)
+  const response = await fetch(uri, { signal: signal ? AbortSignal.any([signal, timeout]) : timeout, redirect: 'error', credentials: 'omit' })
+  if (!response.ok) return { problems: [`Metadata URL returned HTTP ${response.status}.`], image: null, links: [] }
+  const text = await response.text()
+  if (text.length > 100_000) return { problems: ['Metadata file is unusually large.'], image: null, links: [] }
+  try {
+    return reviewMetadata(JSON.parse(text))
+  } catch {
+    return { problems: ['Metadata is not valid JSON.'], image: null, links: [] }
+  }
+}

@@ -70,3 +70,14 @@ test('Token-2022 metadata authorities are read from the mint extensions', () => 
   assert.equal(open?.updateAuthorityRevoked, false)
   assert.equal(parseMint(mint({ size: 200 }), TOKEN_2022).metadata, undefined)
 })
+
+test('metadata review accepts public HTTPS links and flags unsafe or missing fields', async () => {
+  const { reviewMetadata, publicHttps } = await import('../lib/launchcheck')
+  const ok = reviewMetadata({ name: 'A', symbol: 'B', image: 'https://e.org/a.png', website: 'https://e.org' })
+  assert.deepEqual(ok.problems, [])
+  const bad = reviewMetadata({ name: '', image: 'http://10.0.0.1/a.png', twitter: 'javascript:alert(1)' })
+  assert.equal(bad.problems.length, 4)
+  assert.equal(publicHttps('https://user:pw@e.org'), null)
+  assert.equal(publicHttps('https://localhost/x'), null)
+  assert.deepEqual(reviewMetadata([]).problems, ['Metadata is not a JSON object.'])
+})
