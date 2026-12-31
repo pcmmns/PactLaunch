@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "description": "Devnet-only token launch, vesting and public commitments",
   "scripts": {
-    "build": "tsc --target es2022 --lib dom,es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck --declaration --emitDeclarationOnly --outDir types devnet.ts && node build.mjs",
+    "build": "tsc --target es2022 --lib dom,es2022 --module esnext --moduleResolution bundler --strict --skipLibCheck --declaration --emitDeclarationOnly --outDir types devnet.ts pump.ts && node build.mjs",
     "test": "npm run build && node --test test.mjs *.test.mjs",
     "test:protocol": "npm run build && node --test stream-protocol.mjs"
   },
   "type": "module",
   "dependencies": {
+    "@pump-fun/pump-sdk": "4.3.2",
     "@solana/spl-token": "0.4.14",
     "@solana/spl-token-metadata": "0.1.6",
     "@solana/web3.js": "1.98.4",
@@ -16,13 +17,16 @@
     "buffer": "6.0.3"
   },
   "devDependencies": {
-    "litesvm": "0.6.0",
-    "typescript": "5.9.3",
+    "@types/node": "22.19.19",
     "esbuild": "0.25.12",
-    "@types/node": "22.19.19"
+    "litesvm": "0.6.0",
+    "typescript": "5.9.3"
   },
   "private": true,
   "overrides": {
+    "@coral-xyz/anchor@0.31.1": {
+      "toml": "5.0.1"
+    },
     "@solana/web3.js@1.98.4": {
       "jayson": "5.1.2"
     },

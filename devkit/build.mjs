@@ -1,5 +1,9 @@
 import { build } from 'esbuild';
 import { copyFileSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+await build({
+  entryPoints: ['pump.ts'], outfile: 'types/pump.mjs', bundle: true, packages: 'external',
+  format: 'esm', platform: 'node', target: 'es2022',
+});
 const {metafile} = await build({
   metafile: true,
   entryPoints: ['devnet.ts'], outfile: 'devnet.mjs', bundle: true,
