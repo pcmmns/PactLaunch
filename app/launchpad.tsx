@@ -31,6 +31,7 @@ export function Launchpad({
   const code = symbol.trim().replace(/^\$/, '')
   const ticker = code.toUpperCase()
   const validTicker = /^[a-zA-Z0-9]{2,10}$/.test(code)
+  const nameBytes = new TextEncoder().encode(name.trim()).length
   return (
     <div
       className="pad"
@@ -99,7 +100,10 @@ export function Launchpad({
                 }}
               >
                 <label>
-                  Token name
+                  <span className="padLabel">
+                    Token name
+                    <em className={nameBytes > 32 ? 'over' : ''}>{nameBytes}/32</em>
+                  </span>
                   <input
                     placeholder="Your token name"
                     value={name}
@@ -111,7 +115,12 @@ export function Launchpad({
                   />
                 </label>
                 <label>
-                  Ticker
+                  <span className="padLabel">
+                    Ticker
+                    <em className={symbol.trim() && !validTicker ? 'over' : ''}>
+                      {symbol.trim() && !validTicker ? '2–10 A–Z, 0–9' : ''}
+                    </em>
+                  </span>
                   <input
                     placeholder="TOKEN"
                     value={symbol}
@@ -168,6 +177,29 @@ export function Launchpad({
             </span>
             <ArrowUpRight />
           </button>
+        </section>
+        <section className="padWidth padSteps" aria-labelledby="stepsTitle">
+          <h2 id="stepsTitle">How a launch works</h2>
+          <ol>
+            <li>
+              <b>1</b>
+              <span>
+                <strong>Draft</strong>Name your token, set the supply and declare vesting. No wallet needed.
+              </span>
+            </li>
+            <li>
+              <b>2</b>
+              <span>
+                <strong>Preview</strong>See every account, cost and authority from a devnet simulation before you sign.
+              </span>
+            </li>
+            <li>
+              <b>3</b>
+              <span>
+                <strong>Launch and verify</strong>Sign with a test wallet, then check the saved receipt on Solana Explorer.
+              </span>
+            </li>
+          </ol>
         </section>
         <section className="padWidth padTrust" aria-labelledby="trustTitle">
           <h2 id="trustTitle">What holders can verify on-chain</h2>

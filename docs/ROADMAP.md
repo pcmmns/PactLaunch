@@ -1,0 +1,31 @@
+# Roadmap
+
+Status as of December 31, 2026. Nothing here is a commitment to a date. No mainnet signing, token sale or fundraising is included. See [release controls](RELEASE_CONTROLS.md) and [RELEASE.md](../RELEASE.md).
+
+## Shipped
+
+- Launchpad entry with name and ticker drafting, live input checks, a launch walkthrough and on-chain guarantees.
+- Launch studio: fixed-supply devnet mint, allocation and bond declarations, signed commitment memo.
+- Devnet kit with previews, simulation, single-use approval, durable receipts and lost-reply recovery.
+- Streamflow V2 vesting: fund, look up and claim on devnet.
+- Mainnet read-only scanner: PactCheck, PactScore, PactWatch and exportable reports.
+- Static Pages release with integrity verification and a pause control for devnet signing.
+- Mobile menu fix and contributor guide.
+
+## In progress
+
+- Experimental Pump.fun unsigned transaction and devnet simulation (`devkit/pump.ts`). It cannot sign or submit.
+- Devnet connectivity check. It now tolerates public faucet outages.
+
+## Next
+
+- Shareable launch page with a verification badge.
+- Liquidity lock or burn evidence in reports.
+- Pre-launch holder distribution and sniper checks.
+- Image and link validation for token metadata.
+- Choose and add a repository license.
+
+## Later, needs review first
+
+- PactLock Anchor program: end-to-end validator tests, independent audit and a program ID. It is undeployed and unaudited.
+- Any mainnet launch flow, behind the full release review.
