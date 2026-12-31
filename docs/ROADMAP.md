@@ -31,3 +31,14 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 
 - PactLock Anchor program: end-to-end validator tests, independent audit and a program ID. It is undeployed and unaudited.
 - Any mainnet launch flow, behind the full release review.
+
+## Gates before a live launch
+
+Each gate needs evidence, not a date. The detailed checks are in [RELEASE.md](../RELEASE.md).
+
+1. CI passes on main: portable tests, devkit tests, PactLock tests and the devnet connectivity check.
+2. A reviewer completes the RELEASE.md pre-merge checklist on a clean build, on phone and desktop.
+3. The owner approves name, artwork, links, licenses and domains, and a repository license is chosen.
+4. Real-asset gates are met: reproducible program build, validator tests, independent audit, upgrade policy, recovery and monitoring.
+5. Legal, privacy and consumer review is done for any public service that touches funds.
+6. Mainnet signing stays disabled until gates 1 to 5 are signed off. Enabling it is a separate, reviewed change.
