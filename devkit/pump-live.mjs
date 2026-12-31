@@ -1,7 +1,7 @@
 import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
 import { TOKEN_2022_PROGRAM_ID, unpackAccount, unpackMint } from '@solana/spl-token';
 import { PUMP_SDK } from '@pump-fun/pump-sdk';
-import { buildPumpCreateInstruction, simulatePumpDevnet } from './types/pump.mjs';
+import { buildPumpCreateInstruction, simulatePumpDevnet, verifyPumpCreate } from './types/pump.mjs';
 
 const endpoint = 'https://api.devnet.solana.com';
 let id = 0;
@@ -72,6 +72,8 @@ const account = (raw) => ({
   data: Buffer.from(raw.data[0], 'base64'),
 });
 const [mintInfo, curveInfo, tokenInfo] = simulation.value.accounts.map(account);
+await verifyPumpCreate(input, transaction, mintInfo, curveInfo, tokenInfo);
+console.log('Guard verified the simulated Pump instruction and account effects.');
 const token = unpackMint(new PublicKey(mint), mintInfo, TOKEN_2022_PROGRAM_ID);
 const curve = PUMP_SDK.decodeBondingCurve(curveInfo);
 const inventory = unpackAccount(instruction.keys[3].pubkey, tokenInfo, TOKEN_2022_PROGRAM_ID);
