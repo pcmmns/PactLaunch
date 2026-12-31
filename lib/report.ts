@@ -233,7 +233,7 @@ export function explain(m: string, input: Bundle, archive = false) {
     detail: reserve
       ? 'A Pump.fun curve account holds inventory. Its token balance is not a dollar liquidity figure.'
       : r.lp != null
-        ? 'RugCheck aggregate LP lock estimate. Coverage and unlock dates may vary by pool.' +
+        ? 'RugCheck aggregate LP lock estimate. Coverage and unlock dates may vary by pool, and pools under about $1,000 are not analyzed.' +
           poolSummary(r.pools)
         : 'No confirmed lock percentage. Reported pool liquidity alone does not establish a lock.',
   })
