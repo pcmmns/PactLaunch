@@ -48,3 +48,25 @@ test('holder concentration uses the largest accounts, ignores bad rows and caps 
   assert.equal(concentration(['5'], 0n), null)
   assert.equal(concentration(['500'], 100n)?.top, 100)
 })
+
+function mint2022({ pointerAuthority = 0, updateAuthority = 0, offMint = false } = {}) {
+  const key = (n: number) => new Uint8Array(32).fill(n)
+  const text = (s: string) => {
+    const b = new TextEncoder().encode(s)
+    return [...new Uint8Array(new Uint32Array([b.length]).buffer), ...b]
+  }
+  const pointer = [...key(pointerAuthority), ...key(offMint ? 9 : 7)]
+  const meta = [...key(updateAuthority), ...key(7), ...text('N'), ...text('S'), ...text('https://e.org/a.json'), 0, 0, 0, 0]
+  const tlv = (type: number, v: number[]) => [type, 0, v.length & 255, v.length >> 8, ...v]
+  return Uint8Array.from([...mint(), ...new Uint8Array(83), 1, ...tlv(18, pointer), ...tlv(19, meta)])
+}
+
+test('Token-2022 metadata authorities are read from the mint extensions', () => {
+  const locked = parseMint(mint2022(), TOKEN_2022).metadata
+  assert.deepEqual(locked, { pointerLocked: true, onMint: true, updateAuthorityRevoked: true, uri: 'https://e.org/a.json' })
+  const open = parseMint(mint2022({ pointerAuthority: 1, updateAuthority: 2, offMint: true }), TOKEN_2022).metadata
+  assert.equal(open?.pointerLocked, false)
+  assert.equal(open?.onMint, false)
+  assert.equal(open?.updateAuthorityRevoked, false)
+  assert.equal(parseMint(mint({ size: 200 }), TOKEN_2022).metadata, undefined)
+})

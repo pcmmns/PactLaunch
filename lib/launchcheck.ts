@@ -8,6 +8,58 @@ export type MintFacts = {
   decimals: number
   mintAuthorityRevoked: boolean
   freezeAuthorityNone: boolean
+  metadata?: MetadataFacts
+}
+
+/** Token-2022 embedded metadata. Legacy Token mints keep metadata elsewhere and are not read. */
+export type MetadataFacts = {
+  pointerLocked: boolean
+  onMint: boolean
+  updateAuthorityRevoked: boolean | null
+  uri: string | null
+}
+
+const MINT_TYPE_OFFSET = 165
+const METADATA_POINTER = 18
+const TOKEN_METADATA = 19
+const zero = (b: Uint8Array) => b.every((x) => x === 0)
+const same = (a: Uint8Array, b: Uint8Array) => a.every((x, i) => x === b[i])
+
+export function parseMetadata(data: Uint8Array): MetadataFacts | undefined {
+  if (data.length <= MINT_TYPE_OFFSET + 1 || data[MINT_TYPE_OFFSET] !== 1) return undefined
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
+  let pointer: { authority: Uint8Array; address: Uint8Array } | undefined
+  let embedded: { updateAuthority: Uint8Array; mint: Uint8Array; uri: string | null } | undefined
+  for (let at = MINT_TYPE_OFFSET + 1; at + 4 <= data.length; ) {
+    const type = view.getUint16(at, true)
+    const length = view.getUint16(at + 2, true)
+    const start = at + 4
+    if (start + length > data.length) return undefined
+    const value = data.subarray(start, start + length)
+    if (type === METADATA_POINTER && length >= 64) pointer = { authority: value.subarray(0, 32), address: value.subarray(32, 64) }
+    if (type === TOKEN_METADATA && length >= 76) {
+      let uri: string | null = null
+      const field = (offset: number) => {
+        if (offset + 4 > length) return undefined
+        const size = view.getUint32(start + offset, true)
+        if (offset + 4 + size > length) return undefined
+        return { text: new TextDecoder().decode(value.subarray(offset + 4, offset + 4 + size)), next: offset + 4 + size }
+      }
+      const name = field(64)
+      const symbol = name && field(name.next)
+      const link = symbol && field(symbol.next)
+      if (link) uri = link.text
+      embedded = { updateAuthority: value.subarray(0, 32), mint: value.subarray(32, 64), uri }
+    }
+    at = start + length
+  }
+  if (!pointer) return undefined
+  return {
+    pointerLocked: zero(pointer.authority),
+    onMint: !!embedded && same(pointer.address, embedded.mint),
+    updateAuthorityRevoked: embedded ? zero(embedded.updateAuthority) : null,
+    uri: embedded?.uri ?? null,
+  }
 }
 
 /** Reads the fixed SPL mint header shared by both token programs. */
@@ -22,6 +74,7 @@ export function parseMint(data: Uint8Array, owner: string): MintFacts {
     decimals: data[44],
     mintAuthorityRevoked: view.getUint32(0, true) === 0,
     freezeAuthorityNone: view.getUint32(46, true) === 0,
+    metadata: program === 'Token-2022' ? parseMetadata(data) : undefined,
   }
 }
 

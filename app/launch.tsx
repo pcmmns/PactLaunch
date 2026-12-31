@@ -36,6 +36,14 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
         ['No freeze authority', facts.freezeAuthorityNone],
       ]
     : []
+  const meta = facts?.metadata
+  const metaRows = meta
+    ? [
+        ['Metadata pointer locked', meta.pointerLocked],
+        ['Metadata stored on the mint', meta.onMint],
+        ...(meta.updateAuthorityRevoked === null ? [] : [['Metadata update authority revoked', meta.updateAuthorityRevoked]]),
+      ]
+    : []
   const text = fixed ? 'Verified fixed-supply token launched with VouchForge' : 'Check this token on VouchForge'
   return (
     <div className="pad">
@@ -63,6 +71,13 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
                   {pass ? <BadgeCheck size={17} /> : <CircleAlert size={17} />} {label}
                 </li>
               ))}
+              {metaRows.map(([label, pass]) => (
+                <li key={String(label)} className={pass ? 'good' : 'bad'}>
+                  {pass ? <BadgeCheck size={17} /> : <CircleAlert size={17} />} {label}
+                </li>
+              ))}
+              {facts.program === 'Token' && <li>Metadata authority not checked for classic Token mints.</li>}
+              {facts.program === 'Token-2022' && !meta && <li>No on-chain metadata found.</li>}
               <li>Supply: {formatSupply(facts.supply, facts.decimals)}</li>
               <li>Program: {facts.program}</li>
               {holders && (
@@ -73,7 +88,7 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
               <li>Network: Solana devnet</li>
             </ul>
             <p className="padFine">
-              This reads public chain data. Holder shares count token accounts, so one owner may hold several. It does not verify the team, the metadata content or any off-chain claim.
+              This reads public chain data. Holder shares count token accounts, so one owner may hold several. Metadata checks cover authorities only. It does not verify the team, the metadata content or any off-chain claim.
             </p>
             <div className="padShare">
               <button
