@@ -1,5 +1,7 @@
 import { Keypair, PublicKey, Transaction } from '@solana/web3.js';
-import { simulatePumpDevnet } from './types/pump.mjs';
+import { TOKEN_2022_PROGRAM_ID, unpackAccount, unpackMint } from '@solana/spl-token';
+import { PUMP_SDK } from '@pump-fun/pump-sdk';
+import { buildPumpCreateInstruction, simulatePumpDevnet } from './types/pump.mjs';
 
 const endpoint = 'https://api.devnet.solana.com';
 let id = 0;
@@ -44,16 +46,45 @@ for (const { signature } of recent) {
 if (!owner) throw Error('No funded public devnet system wallet found for unsigned simulation.');
 const mint = Keypair.generate().publicKey.toBase58();
 
-const quote = await simulatePumpDevnet({
+const input = {
   name: 'VouchForge devnet test',
   symbol: 'VFTEST',
   uri: 'https://example.org/vouchforge-devnet-test.json',
   mint,
   owner,
-});
+};
+const quote = await simulatePumpDevnet(input);
 const transaction = Transaction.from(Buffer.from(quote.base64, 'base64'));
 if (quote.network !== 'devnet' || quote.mint !== mint || quote.owner !== owner ||
     transaction.signatures.length !== 2 || transaction.signatures.some(({ signature }) => signature !== null))
   throw Error('Unexpected unsigned Pump simulation result.');
 console.log(`Unsigned Pump create simulated. Estimated debit: ${quote.estimatedDebitLamports} test lamports.`);
+const instruction = await buildPumpCreateInstruction(input);
+const addresses = [mint, instruction.keys[2].pubkey.toBase58(), instruction.keys[3].pubkey.toBase58()];
+const simulation = await rpc('simulateTransaction', [quote.base64, {
+  commitment: 'confirmed', encoding: 'base64', sigVerify: false, accounts: { encoding: 'base64', addresses },
+}]);
+if (simulation.value.err || simulation.value.accounts?.length !== 3 || simulation.value.accounts.some((a) => !a))
+  throw Error('Unable to inspect Pump simulation account effects.');
+const account = (raw) => ({
+  ...raw,
+  owner: new PublicKey(raw.owner),
+  data: Buffer.from(raw.data[0], 'base64'),
+});
+const [mintInfo, curveInfo, tokenInfo] = simulation.value.accounts.map(account);
+const token = unpackMint(new PublicKey(mint), mintInfo, TOKEN_2022_PROGRAM_ID);
+const curve = PUMP_SDK.decodeBondingCurve(curveInfo);
+const inventory = unpackAccount(instruction.keys[3].pubkey, tokenInfo, TOKEN_2022_PROGRAM_ID);
+console.log(JSON.stringify({
+  mintSupply: token.supply.toString(), decimals: token.decimals,
+  mintAuthority: token.mintAuthority?.toBase58() ?? null,
+  freezeAuthority: token.freezeAuthority?.toBase58() ?? null,
+  creatorMatches: curve.creator.toBase58() === owner,
+  curveSupply: curve.tokenTotalSupply.toString(),
+  curveRealTokenReserves: curve.realTokenReserves.toString(),
+  curveInventory: inventory.amount.toString(),
+  curveQuoteReserves: curve.realQuoteReserves.toString(),
+  quoteMint: curve.quoteMint.toBase58(),
+  mayhem: curve.isMayhemMode, cashback: curve.isCashbackCoin, holderReward: curve.isHolderReward,
+}));
 console.log('No wallet was connected, no funds were spent, and no token transaction was signed or submitted.');
