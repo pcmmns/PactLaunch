@@ -385,6 +385,19 @@ export function dex(a: any, m: string) {
   if (!rows.length) throw Error('No base-token pair')
   return { pairs: rows.slice(0, 15) }
 }
+/** Per-pool LP lock evidence as reported by RugCheck. Absent fields stay null. */
+export function poolLocks(markets: any) {
+  return list(markets)
+    .map((x) => ({
+      address: pk(x?.pubkey),
+      kind: str(x?.marketType, 32),
+      locked: num(x?.lp?.lpLockedPct),
+      lockedUsd: num(x?.lp?.lpLockedUSD),
+      unlockedUsd: num(x?.lp?.lpUnlockedUSD ?? x?.lp?.lpUnlocked),
+    }))
+    .filter((x) => x.address && x.locked != null && x.locked >= 0 && x.locked <= 100)
+    .slice(0, 8)
+}
 function rug(v: any, m: string) {
   if (v?.mint !== m || !v.token) throw Error('No matching report')
   const t = v.token,
@@ -408,6 +421,7 @@ function rug(v: any, m: string) {
     updated: str(v.detectedAt),
     mutable: yes(mk.mutable),
     lp: num(v.lpLockedPct),
+    pools: poolLocks(v.markets),
     rugged: yes(v.rugged),
     risks: list(v.risks)
       .slice(0, 15)

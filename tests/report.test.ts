@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { explain } from '../lib/report'
-import { PACT, USDC, valid, program, newer, parseMint, dex, provider } from '../lib/feeds'
+import { PACT, USDC, valid, program, newer, parseMint, dex, provider, poolLocks } from '../lib/feeds'
 import { curve, trades, owners } from '../lib/baseline'
 import { GET } from '../app/api/scan/route'
 const chain = { at: 1, v: { supply: 100, program, decimals: 6, raw: '100000000' } }
@@ -155,4 +155,22 @@ test('caches only recent holder evidence for the same mint with an explicit time
   assert.equal(keepEvidence(USDC, 'rug', { at: 2000, error: 'Timeout' }).v, undefined)
   assert.equal(keepEvidence(PACT, 'rug', { at: 2000, error: 'Timeout' }).fallbackAt, 1000)
   assert.equal(keepEvidence(PACT, 'rug', { at: 301000, error: 'Timeout' }).v, undefined)
+})
+test('per-pool lock evidence is bounded and a partly unlocked pool warns despite a high aggregate', () => {
+  const pools = poolLocks([
+    { pubkey: owners.A, marketType: 'raydium', lp: { lpLockedPct: 100 } },
+    { pubkey: owners.B, marketType: 'orca', lp: { lpLockedPct: 20 } },
+    { pubkey: 'bad', lp: { lpLockedPct: 100 } },
+    { pubkey: owners.C, lp: { lpLockedPct: 140 } },
+    { pubkey: owners.C, lp: {} },
+  ])
+  assert.deepEqual(
+    pools.map((p) => [p.kind, p.locked]),
+    [['raydium', 100], ['orca', 20]],
+  )
+  const check = explain(USDC, { chain, rug: { at: 1, v: { lp: 95, pools } } } as any).checks.find(
+    (c) => c.label === 'Liquidity evidence',
+  )
+  assert.equal(check?.tone, 'warn')
+  assert.match(check?.detail || '', /orca .* 20\.00% locked/i)
 })
