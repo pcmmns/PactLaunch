@@ -184,3 +184,10 @@ test('locker records keep type and a plausible unlock date, and a near unlock wa
   assert.equal(check?.tone, 'warn')
   assert.match(check?.detail || '', /unlocks \d{4}-\d{2}-\d{2}/)
 })
+test('a pool with no LP mint is not lock evidence', () => {
+  const pools = poolLocks([
+    { pubkey: owners.A, marketType: 'meteora_damm_v2', lp: { lpMint: '11111111111111111111111111111111', lpLockedPct: 100 } },
+    { pubkey: owners.B, marketType: 'raydium_cpmm', lp: { lpMint: owners.C, lpLockedPct: 90 } },
+  ])
+  assert.deepEqual(pools.map((p) => p.kind), ['raydium_cpmm'])
+})

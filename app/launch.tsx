@@ -100,6 +100,16 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
                   {review.problems.length ? 'Metadata issues: ' + review.problems.join(' ') : 'Metadata file and links look well formed.'}
                 </li>
               )}
+              {facts.extensions?.transferFeeBps != null && (
+                <li className="bad">
+                  <CircleAlert size={17} /> Transfer fee up to {(facts.extensions.transferFeeBps / 100).toFixed(2)}% on every transfer.
+                </li>
+              )}
+              {facts.extensions?.permanentDelegate && (
+                <li className="bad">
+                  <CircleAlert size={17} /> A permanent delegate can move or burn any holder's tokens.
+                </li>
+              )}
               <li>Supply: {formatSupply(facts.supply, facts.decimals)}</li>
               <li>Program: {facts.program}</li>
               {holders && (

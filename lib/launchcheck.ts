@@ -9,6 +9,7 @@ export type MintFacts = {
   mintAuthorityRevoked: boolean
   freezeAuthorityNone: boolean
   metadata?: MetadataFacts
+  extensions?: ExtensionRisks
 }
 
 /** Token-2022 embedded metadata. Legacy Token mints keep metadata elsewhere and are not read. */
@@ -19,11 +20,35 @@ export type MetadataFacts = {
   uri: string | null
 }
 
+/** Token-2022 extensions that let someone take value from holders. */
+export type ExtensionRisks = { transferFeeBps: number | null; permanentDelegate: boolean }
+
+const TRANSFER_FEE_CONFIG = 1
+const PERMANENT_DELEGATE = 12
 const MINT_TYPE_OFFSET = 165
 const METADATA_POINTER = 18
 const TOKEN_METADATA = 19
 const zero = (b: Uint8Array) => b.every((x) => x === 0)
 const same = (a: Uint8Array, b: Uint8Array) => a.every((x, i) => x === b[i])
+
+export function parseExtensions(data: Uint8Array): ExtensionRisks | undefined {
+  if (data.length <= MINT_TYPE_OFFSET + 1 || data[MINT_TYPE_OFFSET] !== 1) return undefined
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
+  const risks: ExtensionRisks = { transferFeeBps: null, permanentDelegate: false }
+  for (let at = MINT_TYPE_OFFSET + 1; at + 4 <= data.length; ) {
+    const type = view.getUint16(at, true)
+    const length = view.getUint16(at + 2, true)
+    const start = at + 4
+    if (start + length > data.length) break
+    if (type === TRANSFER_FEE_CONFIG && length >= 108) {
+      // Either fee may be current depending on the epoch, so report the higher one.
+      risks.transferFeeBps = Math.max(view.getUint16(start + 64 + 8 + 8, true), view.getUint16(start + 64 + 18 + 8 + 8, true))
+    }
+    if (type === PERMANENT_DELEGATE && length >= 32 && !zero(data.subarray(start, start + 32))) risks.permanentDelegate = true
+    at = start + length
+  }
+  return risks
+}
 
 export function parseMetadata(data: Uint8Array): MetadataFacts | undefined {
   if (data.length <= MINT_TYPE_OFFSET + 1 || data[MINT_TYPE_OFFSET] !== 1) return undefined
@@ -75,6 +100,7 @@ export function parseMint(data: Uint8Array, owner: string): MintFacts {
     mintAuthorityRevoked: view.getUint32(0, true) === 0,
     freezeAuthorityNone: view.getUint32(46, true) === 0,
     metadata: program === 'Token-2022' ? parseMetadata(data) : undefined,
+    extensions: program === 'Token-2022' ? parseExtensions(data) : undefined,
   }
 }
 

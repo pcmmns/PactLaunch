@@ -16,6 +16,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Launch page reviews Token-2022 metadata JSON fields and flags non-public or non-HTTPS image and links.
 - Launch page flags top holder accounts first active within a few slots of the mint (heuristic; includes creator accounts).
 - Reports list RugCheck locker records with unlock dates and warn when one unlocks within 30 days.
+- Launch page flags Token-2022 transfer fees and permanent delegates; reports ignore lock shares from pools with no LP mint.
 - MIT repository license for source code (owner to confirm; brand assets excluded).
 - Shareable launch verification page (`?launch=MINT`) that reads mint and freeze authority from the chain, with a link from finalized launch receipts.
 

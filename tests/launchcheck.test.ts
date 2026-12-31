@@ -88,3 +88,17 @@ test('early buyers count accounts first active near the mint and ignore unknown 
   assert.equal(earlyBuyers(100, [null], [1n], 100n), null)
   assert.equal(earlyBuyers(100, [101], [1n], 0n), null)
 })
+
+test('Token-2022 transfer fee and permanent delegate extensions are detected', async () => {
+  const { parseExtensions } = await import('../lib/launchcheck')
+  const base = [...mint(), ...new Uint8Array(83), 1]
+  const fee = new Uint8Array(108)
+  new DataView(fee.buffer).setUint16(64 + 16, 100, true)
+  new DataView(fee.buffer).setUint16(64 + 18 + 16, 250, true)
+  const delegate = new Uint8Array(32).fill(3)
+  const tlv = (type: number, v: Uint8Array) => [type, 0, v.length, 0, ...v]
+  const risky = parseExtensions(Uint8Array.from([...base, ...tlv(1, fee), ...tlv(12, delegate)]))
+  assert.deepEqual(risky, { transferFeeBps: 250, permanentDelegate: true })
+  assert.deepEqual(parseExtensions(Uint8Array.from([...base, ...tlv(18, new Uint8Array(64))])), { transferFeeBps: null, permanentDelegate: false })
+  assert.equal(parseExtensions(mint()), undefined)
+})

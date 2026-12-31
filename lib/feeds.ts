@@ -385,6 +385,8 @@ export function dex(a: any, m: string) {
   if (!rows.length) throw Error('No base-token pair')
   return { pairs: rows.slice(0, 15) }
 }
+// A pool with no LP mint has nothing to lock, so a reported lock share is not evidence.
+const noLpToken = (x: any) => x?.lp?.lpMint === '11111111111111111111111111111111'
 /** Per-pool LP lock evidence as reported by RugCheck. Absent fields stay null. */
 export function poolLocks(markets: any) {
   return list(markets)
@@ -395,7 +397,7 @@ export function poolLocks(markets: any) {
       lockedUsd: num(x?.lp?.lpLockedUSD),
       unlockedUsd: num(x?.lp?.lpUnlockedUSD ?? x?.lp?.lpUnlocked),
     }))
-    .filter((x) => x.address && x.locked != null && x.locked >= 0 && x.locked <= 100)
+    .filter((x, i) => x.address && x.locked != null && x.locked >= 0 && x.locked <= 100 && !noLpToken(list(markets)[i]))
     .slice(0, 8)
 }
 /** Locker records from RugCheck. unlockDate 0 or an implausible value means no expiry is stated. */
