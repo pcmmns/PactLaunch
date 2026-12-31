@@ -2,7 +2,7 @@ name: Check Solana devnet connectivity
 
 on:
   push:
-    branches: [diagnose/pump-readonly-simulation]
+    branches: [diagnose/pump-payer-check]
 
 permissions: {}
 
