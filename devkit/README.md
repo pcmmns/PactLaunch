@@ -4,6 +4,8 @@ The wallet module ships with the integrity-checked Pages entry. All transactions
 
 `pump.ts` is an experimental instruction, unsigned transaction and devnet simulation prototype. It is not part of the wallet module or website and cannot sign or submit a transaction. The offline builder does not check a supplied blockhash against any network or for freshness. Simulation checks the devnet genesis, basic account owners, response slots, and estimated wallet debit against a maximum of 0.05 test SOL (including a network fee limit of 0.00005 test SOL). It does not verify all Pump account effects and is not approval to sign. Pump launches still require a separately reviewed signing, transaction review, confirmation and recovery flow.
 
+For a live, unsigned Pump simulation, build the kit and run `node pump-live.mjs` from `devkit/`. It generates ephemeral public addresses, requests 0.1 devnet SOL from the public faucet, and simulates creation without signing or submitting the token transaction. It can fail when the faucet or public RPC is unavailable or rate-limited; a successful simulation is not an end-to-end launch or security review.
+
 ## Approval and recovery
 
 1. Use a separate, funded devnet wallet. Call `connectDevnet(checkSigningRelease)` on a user gesture. Select the correct network in Phantom and check every wallet prompt. The client cannot set the wallet's displayed network.
