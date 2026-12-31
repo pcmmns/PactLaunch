@@ -16,7 +16,7 @@
 }
 .padHeader {
   position: relative;
-  z-index: 1;
+  z-index: 10;
   border-bottom: 1px solid #ffffff16;
 }
 .padBar,
@@ -496,6 +496,10 @@
   gap: 12px;
   line-height: 1.55;
   color: #a6bbbd;
+  padding: 18px;
+  border: 1px solid #ffffff16;
+  border-radius: 12px;
+  background: #0b1a1d;
 }
 .padTrust li > svg {
   color: #45e8dc;

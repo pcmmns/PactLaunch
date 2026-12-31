@@ -46,7 +46,7 @@ export function Launchpad({
               Vouch<b>Forge</b>
             </span>
           </a>
-          <nav id="padNav" className={menu ? 'expanded' : ''} aria-label="Main">
+          <nav id="padNav" className={menu ? 'expanded' : ''} aria-label="Main" onClick={() => toggle(false)}>
             <a href="./" aria-current="page">
               Launchpad
             </a>
