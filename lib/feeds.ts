@@ -398,6 +398,22 @@ export function poolLocks(markets: any) {
     .filter((x) => x.address && x.locked != null && x.locked >= 0 && x.locked <= 100)
     .slice(0, 8)
 }
+/** Locker records from RugCheck. unlockDate 0 or an implausible value means no expiry is stated. */
+export function lockers(raw: any) {
+  const values = raw && typeof raw === 'object' && !Array.isArray(raw) ? Object.values(raw) : []
+  return values
+    .slice(0, 8)
+    .map((x: any) => {
+      const d = num(x?.unlockDate)
+      const ms = d != null && d > 0 ? (d < 1e11 ? d * 1000 : d) : null
+      return {
+        kind: str(x?.type, 40),
+        usd: num(x?.usdcLocked),
+        unlockAt: ms != null && ms >= Date.UTC(2000, 0, 1) && ms <= Date.UTC(2200, 0, 1) ? ms : null,
+      }
+    })
+    .filter((x) => x.kind)
+}
 function rug(v: any, m: string) {
   if (v?.mint !== m || !v.token) throw Error('No matching report')
   const t = v.token,
@@ -422,6 +438,7 @@ function rug(v: any, m: string) {
     mutable: yes(mk.mutable),
     lp: num(v.lpLockedPct),
     pools: poolLocks(v.markets),
+    lockers: lockers(v.lockers),
     rugged: yes(v.rugged),
     risks: list(v.risks)
       .slice(0, 15)

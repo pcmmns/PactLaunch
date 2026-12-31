@@ -174,3 +174,13 @@ test('per-pool lock evidence is bounded and a partly unlocked pool warns despite
   assert.equal(check?.tone, 'warn')
   assert.match(check?.detail || '', /orca .* 20\.00% locked/i)
 })
+test('locker records keep type and a plausible unlock date, and a near unlock warns', async () => {
+  const { lockers } = await import('../lib/feeds')
+  const found = lockers({ a: { type: 'raydium_locker', unlockDate: 0, usdcLocked: 5 }, b: { type: 'x', unlockDate: 4102444800 }, c: { type: 'y', unlockDate: 5 } })
+  assert.deepEqual(found.map((l) => l.unlockAt), [null, 4102444800000, null])
+  assert.deepEqual(lockers(null), [])
+  const soon = [{ kind: 'x', unlockAt: Date.now() + 86_400_000 }]
+  const check = explain(USDC, { chain, rug: { at: 1, v: { lp: 100, lockers: soon } } } as any).checks.find((c) => c.label === 'Liquidity evidence')
+  assert.equal(check?.tone, 'warn')
+  assert.match(check?.detail || '', /unlocks \d{4}-\d{2}-\d{2}/)
+})

@@ -15,6 +15,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Launch page checks Token-2022 metadata pointer, on-mint storage and update authority.
 - Launch page reviews Token-2022 metadata JSON fields and flags non-public or non-HTTPS image and links.
 - Launch page flags top holder accounts first active within a few slots of the mint (heuristic; includes creator accounts).
+- Reports list RugCheck locker records with unlock dates and warn when one unlocks within 30 days.
 - MIT repository license for source code (owner to confirm; brand assets excluded).
 - Shareable launch verification page (`?launch=MINT`) that reads mint and freeze authority from the chain, with a link from finalized launch receipts.
 
@@ -26,7 +27,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 ## Next
 
 - Verify metadata content on the shared launch page, and metadata authority for classic Token mints.
-- Burned LP evidence and lock expiry dates in reports.
+- Burned LP evidence in reports (needs a RugCheck sample showing a burned pool's `lp.holders`).
 - Stronger sniper checks (per-buyer transaction analysis); the launch page has a first-slot heuristic only.
 - Fetch and check the metadata image itself (type, size); links are format-checked only.
 
