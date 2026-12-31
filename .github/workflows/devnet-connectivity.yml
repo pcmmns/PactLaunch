@@ -33,6 +33,8 @@ jobs:
           if not match:
               raise RuntimeError('Preview entry and integrity are missing')
           entry, expected = match.groups()
+          if entry != 'assets/index-BLUCM0FH.js':
+              raise RuntimeError('Preview is still serving an older release')
           actual = 'sha384-' + base64.b64encode(hashlib.sha384(get(entry)).digest()).decode()
           policy_url = base + 'signing-policy.txt?check=' + str(uuid.uuid4())
           with urllib.request.urlopen(urllib.request.Request(policy_url, headers={'Cache-Control': 'no-cache'}), timeout=20) as response:
