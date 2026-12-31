@@ -56,3 +56,38 @@ export async function fetchMint(mint: string, signal?: AbortSignal): Promise<Min
   const bytes = Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0))
   return parseMint(bytes, value.owner)
 }
+
+export type Concentration = { top: number; top10: number }
+
+/** Shares of supply held by the largest token accounts. Accounts are not owners. */
+export function concentration(amounts: unknown, supply: bigint): Concentration | null {
+  if (supply <= 0n || !Array.isArray(amounts)) return null
+  const raw = amounts
+    .map((x) => (typeof x === 'string' && /^\d+$/.test(x) ? BigInt(x) : null))
+    .filter((x): x is bigint => x !== null)
+    .sort((a, b) => (a < b ? 1 : a > b ? -1 : 0))
+  if (!raw.length) return null
+  const share = (list: bigint[]) => Math.min(100, Number((list.reduce((a, b) => a + b, 0n) * 10000n) / supply) / 100)
+  return { top: share(raw.slice(0, 1)), top10: share(raw.slice(0, 10)) }
+}
+
+async function call(method: string, params: unknown[], signal?: AbortSignal) {
+  const response = await fetch(ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    signal,
+  })
+  if (!response.ok) throw Error('The network is unavailable. Try again shortly.')
+  return response.json()
+}
+
+export async function fetchConcentration(
+  mint: string,
+  supply: bigint,
+  signal?: AbortSignal,
+): Promise<Concentration | null> {
+  const body = await call('getTokenLargestAccounts', [mint, { commitment: 'confirmed' }], signal)
+  const rows = body?.result?.value
+  return concentration(Array.isArray(rows) ? rows.map((x: any) => x?.amount) : null, supply)
+}

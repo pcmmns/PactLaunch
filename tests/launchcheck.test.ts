@@ -40,3 +40,11 @@ test('a launch link opens the verification page only for a valid mint', () => {
   assert.deepEqual(entryView('?launch=' + USDC), { view: 'Launch', launch: USDC })
   assert.equal(entryView('?launch=nope').view, 'Launchpad')
 })
+
+test('holder concentration uses the largest accounts, ignores bad rows and caps at 100%', async () => {
+  const { concentration } = await import('../lib/launchcheck')
+  assert.deepEqual(concentration(['50', '30', 'x', 20, '10'], 100n), { top: 50, top10: 90 })
+  assert.equal(concentration([], 100n), null)
+  assert.equal(concentration(['5'], 0n), null)
+  assert.equal(concentration(['500'], 100n)?.top, 100)
+})

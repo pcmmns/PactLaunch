@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, BadgeCheck, CircleAlert, ExternalLink, Share2 } from 'lucide-react'
-import { fetchMint, formatSupply, isFixedSupply, type MintFacts } from '../lib/launchcheck'
+import {
+  fetchConcentration,
+  fetchMint,
+  formatSupply,
+  isFixedSupply,
+  type Concentration,
+  type MintFacts,
+} from '../lib/launchcheck'
 
-type State = { facts?: MintFacts; error?: string }
+type State = { facts?: MintFacts; error?: string; holders?: Concentration | null }
 
 export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) => void }) {
   const [state, setState] = useState<State>({})
@@ -11,12 +18,17 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
     const abort = new AbortController()
     setState({})
     fetchMint(mint, abort.signal)
-      .then((facts) => setState({ facts }))
+      .then((facts) => {
+        setState({ facts })
+        fetchConcentration(mint, facts.supply, abort.signal)
+          .then((holders) => !abort.signal.aborted && setState({ facts, holders }))
+          .catch(() => undefined)
+      })
       .catch((e) => !abort.signal.aborted && setState({ error: e instanceof Error ? e.message : 'Lookup failed.' }))
     return () => abort.abort()
   }, [mint])
   const link = location.origin + location.pathname + '?launch=' + mint
-  const { facts, error } = state
+  const { facts, error, holders } = state
   const fixed = facts ? isFixedSupply(facts) : false
   const rows = facts
     ? [
@@ -53,10 +65,15 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
               ))}
               <li>Supply: {formatSupply(facts.supply, facts.decimals)}</li>
               <li>Program: {facts.program}</li>
+              {holders && (
+                <li className={holders.top >= 20 ? 'bad' : ''}>
+                  Largest token account holds {holders.top.toFixed(2)}%. Top 10 hold {holders.top10.toFixed(2)}%.
+                </li>
+              )}
               <li>Network: Solana devnet</li>
             </ul>
             <p className="padFine">
-              This reads public chain data. It does not verify the team, the metadata content or any off-chain claim.
+              This reads public chain data. Holder shares count token accounts, so one owner may hold several. It does not verify the team, the metadata content or any off-chain claim.
             </p>
             <div className="padShare">
               <button
