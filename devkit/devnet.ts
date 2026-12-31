@@ -1,6 +1,7 @@
 import { Buffer } from 'buffer';
 import { assertVestingExtensions, launchAddresses, verifyLaunch, type LaunchIntent } from './mint-guard.js';
 import { exclusive, hashMessage, listReceipts, saveReceipt, signatureText } from './journal.js';
+import { assertDevnet as checkDevnet, rpc } from './rpc.js';
 export function receipts(): Receipt[] {
   return listReceipts();
 }
@@ -138,42 +139,15 @@ export interface Preview {
   readonly explorer: string;
 }
 
-const RPC = 'https://api.devnet.solana.com';
-const GENESIS = 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG';
 const MEMO = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 const explorer = (id: string, type = 'address') => `https://explorer.solana.com/${type}/${id}?cluster=devnet`;
 const confirmed = { commitment: 'confirmed' };
 const encoding = { encoding: 'base64' };
 type RpcAccount = { owner: string; executable: boolean; lamports: number; data: [string, string] };
 type Value<T> = { value: T };
-let requestId = 0;
-class RpcFailure extends Error {}
 
-async function rpc<T>(method: string, params: unknown[] = []): Promise<T> {
-  const id = ++requestId;
-  const response = await fetch(RPC, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
-    cache: 'no-store',
-    credentials: 'omit',
-    redirect: 'error',
-    referrerPolicy: 'no-referrer',
-    signal: AbortSignal.timeout(15_000),
-  }).catch(() => {
-    throw Error('Solana devnet is unreachable. Retry in a moment.');
-  });
-  if (!response.ok) throw Error(`Devnet RPC returned HTTP ${response.status}. Try again later.`);
-  const data = await response.json();
-  if (data.id !== id || data.jsonrpc !== '2.0') throw Error('Invalid devnet RPC response.');
-  if (data.error) throw new RpcFailure(`Devnet rejected ${method} (${data.error.code}). Refresh the preview.`);
-  if (!('result' in data)) throw Error('Missing devnet RPC result.');
-  return data.result as T;
-}
-
-export async function assertDevnet() {
-  if ((await rpc('getGenesisHash')) !== GENESIS)
-    throw Error('Wrong network. This flow accepts Solana devnet only.');
+export async function assertDevnet(): Promise<void> {
+  await checkDevnet();
 }
 
 function natural(n: number): number {

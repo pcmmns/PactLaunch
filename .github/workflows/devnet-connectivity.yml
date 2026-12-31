@@ -1,0 +1,57 @@
+name: Check Solana devnet connectivity
+
+on:
+  push:
+    branches: [diagnose/devnet-connectivity]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check devnet and Pump program
+        run: |
+          python3 - <<'PY'
+          import json
+          import urllib.request
+
+          endpoint = 'https://api.devnet.solana.com'
+
+          def rpc(method, params):
+              body = json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}).encode()
+              request = urllib.request.Request(endpoint, data=body, headers={'Content-Type': 'application/json'})
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  result = json.load(response)
+              if result.get('id') != 1 or result.get('jsonrpc') != '2.0' or 'error' in result:
+                  raise RuntimeError(f'{method} failed: {result}')
+              return result['result']
+
+          genesis = rpc('getGenesisHash', [])
+          if genesis != 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG':
+              raise RuntimeError('The endpoint is not Solana devnet.')
+          print('Solana devnet genesis verified.')
+          program = rpc('getAccountInfo', [
+              '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P',
+              {'commitment': 'confirmed', 'encoding': 'base64'},
+          ])['value']
+          if not program or not program.get('executable'):
+              raise RuntimeError('Pump program not found or not executable on devnet.')
+          print('Pump program is executable on devnet.')
+          PY
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Build Pump devnet prototype
+        working-directory: devkit
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Simulate an unsigned Pump creation using a devnet faucet
+        working-directory: devkit
+        run: node pump-live.mjs
