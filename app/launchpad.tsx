@@ -80,14 +80,14 @@ export function Launchpad({
                   <path fill="#88acf9" d="M0 7H18L22 11H4Z" />
                   <path fill="#ba87ff" d="M4 14H22L18 18H0Z" />
                 </svg>
-                Solana devnet
+                Live launchpad in development
               </div>
               <h1 id="padTitle">
                 Launch your token
                 <br />
                 on <span>Solana.</span>
               </h1>
-              <p>Define your supply, plan vesting and test your first mint with devnet SOL.</p>
+              <p>Define your supply, plan vesting and preview your first mint.</p>
               <form
                 autoComplete="off"
                 onSubmit={(e) => {
@@ -136,7 +136,7 @@ export function Launchpad({
                 <button type="submit">
                   Start a launch <ArrowRight size={18} />
                 </button>
-                <small>No wallet needed to draft. Test tokens only.</small>
+                <small>No wallet needed to draft.</small>
               </form>
             </div>
             <Coin ticker={validTicker ? ticker : ''} />
@@ -149,9 +149,9 @@ export function Launchpad({
             </div>
             <div>
               <h2 id="projectTitle">
-                VouchForge <span>Devnet preview</span>
+                VouchForge <span>Live launchpad in development</span>
               </h2>
-              <p>Mainnet launches are not available yet. Draft and test your launch on Solana devnet.</p>
+              <p>We're working on the live launchpad. Mainnet launches are not available yet, so draft and preview your launch now.</p>
             </div>
           </div>
         </section>
@@ -173,7 +173,7 @@ export function Launchpad({
           <button onClick={() => nav('Guide')}>
             <BookOpen />
             <span>
-              <strong>Read the guide</strong>Learn how to test a mint on devnet.
+              <strong>Read the guide</strong>Learn how to preview a mint.
             </span>
             <ArrowUpRight />
           </button>
@@ -190,7 +190,7 @@ export function Launchpad({
             <li>
               <b>2</b>
               <span>
-                <strong>Preview</strong>See every account, cost and authority from a devnet simulation before you sign.
+                <strong>Preview</strong>See every account, cost and authority from a simulation before you sign.
               </span>
             </li>
             <li>

@@ -7,12 +7,12 @@ import { studioDraft } from '../app/studio'
 import { initial } from '../lib/book'
 import { PACT, USDC } from '../lib/feeds'
 
-test('launchpad starts with a token draft and a clear devnet notice, without a scanner', () => {
+test('launchpad starts with a token draft and a clear in-development notice, without a scanner', () => {
   assert.equal(entryView('').view, 'Launchpad')
   assert.equal(entryView('?report=disclosures').view, 'Launchpad')
   const html = renderToStaticMarkup(createElement(Page))
   assert.match(html, /Launch your token/)
-  assert.match(html, /Solana devnet/)
+  assert.match(html, /Live launchpad in development/)
   assert.match(html, /Start a launch/)
   assert.match(html, /Token name/)
   assert.match(html, /Ticker/)
