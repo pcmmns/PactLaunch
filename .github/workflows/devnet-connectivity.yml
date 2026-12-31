@@ -15,6 +15,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import base64
+          import datetime
+          import email.utils
           import hashlib
           import re
           import urllib.request
@@ -32,7 +34,16 @@ jobs:
               raise RuntimeError('Preview entry and integrity are missing')
           entry, expected = match.groups()
           actual = 'sha384-' + base64.b64encode(hashlib.sha384(get(entry)).digest()).decode()
-          policy = get('signing-policy.txt?check=' + str(uuid.uuid4())).decode()
+          policy_url = base + 'signing-policy.txt?check=' + str(uuid.uuid4())
+          with urllib.request.urlopen(urllib.request.Request(policy_url, headers={'Cache-Control': 'no-cache'}), timeout=20) as response:
+              policy = response.read().decode()
+              date = email.utils.parsedate_to_datetime(response.headers['Date'])
+              age = response.headers.get('Age', '0')
+              mime = response.headers.get('Content-Type', '')
+              skew = abs((datetime.datetime.now(datetime.timezone.utc) - date).total_seconds())
+              print(f'Policy status={response.status} age={age} date_skew_seconds={skew:.1f} content_type={mime}')
+              if response.geturl() != policy_url or int(age) > 60 or skew > 60 or not mime.lower().startswith('text/plain'):
+                  raise RuntimeError('Preview policy headers fail browser signing checks')
           if actual != expected or policy != 'VouchForge devnet enabled ' + expected + '\n':
               raise RuntimeError('Preview entry or devnet signing policy does not match')
           print('Public devnet preview and enabled entry-bound signing policy verified.')
