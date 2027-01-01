@@ -27,21 +27,32 @@ if (await rpc('getGenesisHash') !== 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZB
 // Find recent public fee payers without relying on rate-limited getLargestAccounts.
 const recent = await rpc('getSignaturesForAddress', [
   '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P',
-  { commitment: 'confirmed', limit: 10 },
+  { commitment: 'confirmed', limit: 100 },
 ]);
 let owner;
-for (const { signature } of recent) {
-  const record = await rpc('getTransaction', [
-    signature, { commitment: 'confirmed', encoding: 'json', maxSupportedTransactionVersion: 0 },
-  ]);
-  const address = record?.transaction?.message?.accountKeys?.[0];
-  if (typeof address !== 'string' || !PublicKey.isOnCurve(new PublicKey(address))) continue;
-  const account = (await rpc('getAccountInfo', [address, { commitment: 'confirmed', encoding: 'base64' }])).value;
-  if (account && !account.executable && account.owner === '11111111111111111111111111111111' &&
-      account.lamports >= 100_000_000) {
-    owner = address;
-    break;
+const seen = new Set();
+for (const { signature, err } of recent) {
+  if (err) continue;
+  let record;
+  try {
+    record = await rpc('getTransaction', [
+      signature, { commitment: 'confirmed', encoding: 'json', maxSupportedTransactionVersion: 0 },
+    ]);
+  } catch { continue; }
+  const message = record?.transaction?.message;
+  const signers = message?.accountKeys?.slice(0, message?.header?.numRequiredSignatures ?? 1) ?? [];
+  for (const address of signers) {
+    if (typeof address !== 'string' || seen.has(address)) continue;
+    seen.add(address);
+    if (!PublicKey.isOnCurve(new PublicKey(address))) continue;
+    const account = (await rpc('getAccountInfo', [address, { commitment: 'confirmed', encoding: 'base64' }])).value;
+    if (account && !account.executable && account.owner === '11111111111111111111111111111111' &&
+        account.lamports >= 100_000_000) {
+      owner = address;
+      break;
+    }
   }
+  if (owner) break;
 }
 if (!owner) throw Error('No funded public devnet system wallet found for unsigned simulation.');
 const mint = Keypair.generate().publicKey.toBase58();
