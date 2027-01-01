@@ -25,10 +25,6 @@ if (await rpc('getGenesisHash') !== 'EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZB
 
 // Simulation does not sign, submit, or debit the selected public devnet account.
 // Find recent public fee payers without relying on rate-limited getLargestAccounts.
-const recent = await rpc('getSignaturesForAddress', [
-  '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P',
-  { commitment: 'confirmed', limit: 100 },
-]);
 let owner;
 const seen = new Set();
 async function checkCandidate(address) {
@@ -63,7 +59,7 @@ try {
 // Fallback: fee payers of recent devnet blocks, in case Pump activity is sparse or RPC is flaky.
 if (!owner) {
   const slot = await rpc('getSlot', [{ commitment: 'finalized' }]);
-  for (let s = slot; s > slot - 40 && !owner; s--) {
+  for (let s = slot; s > slot - 150 && !owner; s--) {
     let block;
     try {
       block = await rpc('getBlock', [s, {
@@ -77,6 +73,12 @@ if (!owner) {
       if (owner) break;
     }
   }
+}
+// Last resort: validator identities are public, system-owned, and fund vote fees.
+if (!owner) {
+  try {
+    for (const { pubkey } of await rpc('getClusterNodes')) if (await checkCandidate(pubkey)) { owner = pubkey; break; }
+  } catch { /* handled below */ }
 }
 if (!owner) throw Error('No funded public devnet system wallet found for unsigned simulation.');
 const mint = Keypair.generate().publicKey.toBase58();
