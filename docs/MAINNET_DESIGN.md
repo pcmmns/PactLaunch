@@ -43,7 +43,9 @@ Those guards are what keep a browser session from signing against real funds. Ge
 
 ## Open questions for the owner
 
-- Which first mainnet action is in scope: mint only, or mint plus memo?
-- What are the initial per-action caps?
-- Which RPC provider and proxy host will be used?
-- Who holds the release attestation and can trigger the pause?
+Proposed defaults, used until the owner decides otherwise. None of them is approved or implemented.
+
+- **First mainnet action:** mint only. A fixed-supply mint with revoked authorities, with the memo commitment added later. No vesting, escrow or bonds.
+- **Initial caps:** network fee at most 0.001 SOL and total SOL debit at most 0.05 SOL per action (rent plus fees for one mint). These are starting numbers to be checked against real mainnet costs before any enablement.
+- **RPC provider:** a paid provider (for example Helius, Triton or QuickNode) behind a same-origin proxy so the key never ships to the browser. Choosing one is a cost and trust decision for the owner.
+- **Who can pause:** the repository owner, by setting `VOUCHFORGE_SIGNING=paused` and running the workflow. Name a second person with repository access as a backup.
