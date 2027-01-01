@@ -130,11 +130,13 @@ function Devnet({
   const revision = useRef(0)
   const [accepted, accept] = useState(false)
   const [message, setMessage] = useState('')
+  const [launchedMint, setLaunchedMint] = useState('')
   useEffect(() => {
     revision.current++
     current.current = disabled ? '' : key
     accept(false)
     setMessage('')
+    setLaunchedMint('')
     setReview(undefined)
     return () => {
       current.current = ''
@@ -149,6 +151,7 @@ function Devnet({
       setReview(undefined)
       accept(false)
       setMessage('')
+      setLaunchedMint('')
       setError('Wallet changed or disconnected. Reconnect and review a fresh preview.')
     })
   }, [owner])
@@ -194,6 +197,7 @@ function Devnet({
           current: unchanged,
         })
         setMessage(res.detail + ' View devnet receipts below.')
+        if (p.kind === 'launch') setLaunchedMint(res.mint)
         notify('Devnet · ' + res.status)
       }
     } catch (e) {
@@ -331,6 +335,13 @@ function Devnet({
           </div>
         )}
         {message && <p role="status">{message}</p>}
+        {launchedMint && (
+          <p className="fine">
+            Your token page is ready to share once the transaction finalizes:{' '}
+            <a href={'?launch=' + encodeURIComponent(launchedMint)}>open launch page</a>. It reads the mint
+            and freeze authorities from the chain, so anyone can check them.
+          </p>
+        )}
         {error && (
           <p role="alert" className="bad">
             {error}
