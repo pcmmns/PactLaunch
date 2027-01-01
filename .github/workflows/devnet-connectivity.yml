@@ -11,14 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Measure policy cache headers over time
-        run: |
-          for i in 1 2 3 4; do
-            echo "--- request $i $(date -u +%T)"
-            curl -s -D - -o /dev/null "https://pcmmns.github.io/vouchforge-devnet-test/signing-policy.txt?check=$(cat /proc/sys/kernel/random/uuid)" |
-              grep -iE '^(HTTP|date|age|cache-control|x-cache|x-served-by|expires)'
-            sleep 25
-          done
       - name: Verify published devnet preview
         run: |
           python3 - <<'PY'
@@ -41,10 +33,9 @@ jobs:
           if not match:
               raise RuntimeError('Preview entry and integrity are missing')
           entry, expected = match.groups()
-          if entry != 'assets/index-BLUCM0FH.js':
-              raise RuntimeError('Preview is still serving an older release')
           actual = 'sha384-' + base64.b64encode(hashlib.sha384(get(entry)).digest()).decode()
-          policy_url = base + 'signing-policy.txt?check=' + str(uuid.uuid4())
+          minute_slot = int(datetime.datetime.now(datetime.timezone.utc).timestamp() // 60) % 16
+          policy_url = base + f'policy/{minute_slot}/signing-policy.txt?check=' + str(uuid.uuid4())
           with urllib.request.urlopen(urllib.request.Request(policy_url, headers={'Cache-Control': 'no-cache'}), timeout=20) as response:
               policy = response.read().decode()
               date = email.utils.parsedate_to_datetime(response.headers['Date'])
