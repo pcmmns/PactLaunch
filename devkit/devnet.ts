@@ -1,7 +1,8 @@
 import { Buffer } from 'buffer';
 import { assertVestingExtensions, launchAddresses, verifyLaunch, type LaunchIntent } from './mint-guard.js';
 import { exclusive, hashMessage, listReceipts, saveReceipt, signatureText } from './journal.js';
-import { assertDevnet as checkDevnet, rpc } from './rpc.js';
+import { ACTIVE, explorerUrl } from './cluster.js';
+import { assertCluster, rpc } from './rpc.js';
 export function receipts(): Receipt[] {
   return listReceipts();
 }
@@ -140,14 +141,14 @@ export interface Preview {
 }
 
 const MEMO = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
-const explorer = (id: string, type = 'address') => `https://explorer.solana.com/${type}/${id}?cluster=devnet`;
+const explorer = (id: string, type = 'address') => explorerUrl(id, type);
 const confirmed = { commitment: 'confirmed' };
 const encoding = { encoding: 'base64' };
 type RpcAccount = { owner: string; executable: boolean; lamports: number; data: [string, string] };
 type Value<T> = { value: T };
 
 export async function assertDevnet(): Promise<void> {
-  await checkDevnet();
+  await assertCluster();
 }
 
 function natural(n: number): number {
@@ -199,7 +200,7 @@ function memo(owner: PublicKey, mint: PublicKey, statement: string, project?: st
     programId: MEMO,
     keys: [{ pubkey: owner, isSigner: true, isWritable: false }],
     data: Buffer.from(
-      JSON.stringify({ app: 'VouchForge', cluster: 'devnet', mint: mint.toString(), project, statement }),
+      JSON.stringify({ app: 'VouchForge', cluster: ACTIVE.id, mint: mint.toString(), project, statement }),
     ),
   });
 }

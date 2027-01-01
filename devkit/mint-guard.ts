@@ -1,4 +1,5 @@
 import { Buffer } from 'buffer';
+import { ACTIVE } from './cluster.js';
 import {
   PublicKey,
   SystemInstruction,
@@ -125,7 +126,7 @@ function verifyMessage(input: LaunchIntent, tx: Transaction, keys: ReturnType<ty
       data: Buffer.from(
         JSON.stringify({
           app: 'VouchForge',
-          cluster: 'devnet',
+          cluster: ACTIVE.id,
           mint: input.mint,
           project: input.classic ? `${name} (${symbol})` : undefined,
           statement: input.commitment,

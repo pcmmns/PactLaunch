@@ -21,6 +21,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Shareable launch verification page (`?launch=MINT`) that reads mint and freeze authority from the chain, with a link from finalized launch receipts.
 
 - Launch page checks the metadata image's content type and size from response headers (skipped when the browser blocks the request).
+- Devkit network settings (RPC URL, genesis hash, explorer links) live in one `Cluster` descriptor (`devkit/cluster.ts`). Devnet is the only cluster and behaviour is unchanged.
 
 ## In progress
 
@@ -28,6 +29,8 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Devnet connectivity check. It now tolerates public faucet outages.
 
 ## Next
+
+- Mainnet signing design ([MAINNET_DESIGN.md](MAINNET_DESIGN.md)): mainnet descriptor, build switch, per-action caps and kill switch. Disabled until the gates below pass. `devkit/stream.ts` still hard-codes its devnet RPC URL (its tests load it without a build step) and moves to the descriptor in that change.
 
 - Verify metadata content on the shared launch page, and metadata authority for classic Token mints.
 - Burned LP evidence in reports (needs a RugCheck sample showing a burned pool's `lp.holders`).
