@@ -1,6 +1,6 @@
 # Mainnet signing design (proposal)
 
-Status: proposal for review. Nothing here is implemented, and merging this document does not approve mainnet signing. The gates in [ROADMAP.md](ROADMAP.md) and [RELEASE.md](../RELEASE.md) still apply, in particular the independent audit and the legal, privacy and consumer review.
+Status: proposal for review. Step 2 of the rollout (cluster descriptor, devnet only) is implemented in `devkit/cluster.ts`; the rest is not, and merging this document does not approve mainnet signing. The gates in [ROADMAP.md](ROADMAP.md) and [RELEASE.md](../RELEASE.md) still apply, in particular the independent audit and the legal, privacy and consumer review.
 
 ## Problem
 

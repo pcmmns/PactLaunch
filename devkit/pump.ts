@@ -1,6 +1,6 @@
 import { PUMP_SDK, bondingCurvePda } from '@pump-fun/pump-sdk';
 import { PublicKey, Transaction, type TransactionInstruction } from '@solana/web3.js';
-import { assertDevnet, rpc } from './rpc.js';
+import { assertCluster, rpc } from './rpc.js';
 
 export type PumpCreateInput = {
   name: string;
@@ -121,7 +121,7 @@ export async function simulatePumpDevnet(input: PumpCreateInput) {
     mint: input.mint,
     owner: input.owner,
   };
-  await assertDevnet();
+  await assertCluster();
   const instruction = await buildPumpCreateInstruction(reviewed);
   const curve = instruction.keys[2].pubkey.toBase58();
   if (curve !== bondingCurvePda(new PublicKey(reviewed.mint)).toBase58())
