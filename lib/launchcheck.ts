@@ -187,7 +187,7 @@ export function publicHttps(value: unknown): string | null {
   }
 }
 
-/** Checks the off-chain JSON a token points at. It reports problems and never fetches the image. */
+/** Checks the off-chain JSON a token points at. It reports problems and does not fetch anything. */
 export function reviewMetadata(json: unknown): MetadataReview {
   const problems: string[] = []
   if (!json || typeof json !== 'object' || Array.isArray(json)) return { problems: ['Metadata is not a JSON object.'], image: null, links: [] }
@@ -207,6 +207,29 @@ export function reviewMetadata(json: unknown): MetadataReview {
   return { problems, image, links }
 }
 
+const MAX_IMAGE_BYTES = 5_000_000
+
+/** Returns problems from image response headers. Missing headers are not problems. */
+export function reviewImageHeaders(type: string | null, length: string | null): string[] {
+  const problems: string[] = []
+  if (type && !/^image\//i.test(type.trim())) problems.push(`Image URL serves ${type.split(';')[0].trim()}, not an image.`)
+  const bytes = Number(length)
+  if (length && Number.isFinite(bytes) && bytes > MAX_IMAGE_BYTES) problems.push(`Image is ${(bytes / 1e6).toFixed(1)} MB; wallets and explorers may not load files over 5 MB.`)
+  return problems
+}
+
+/** Reads only headers. A blocked or failed request is inconclusive, so it adds no problems. */
+async function checkImage(url: string, signal: AbortSignal): Promise<string[]> {
+  try {
+    const response = await fetch(url, { signal, redirect: 'error', credentials: 'omit' })
+    void response.body?.cancel()
+    if (!response.ok) return [`Image URL returned HTTP ${response.status}.`]
+    return reviewImageHeaders(response.headers.get('content-type'), response.headers.get('content-length'))
+  } catch {
+    return []
+  }
+}
+
 export async function fetchMetadataReview(uri: string, signal?: AbortSignal): Promise<MetadataReview> {
   if (!publicHttps(uri)) return { problems: ['Metadata URI is not a public HTTPS URL.'], image: null, links: [] }
   const timeout = AbortSignal.timeout(10_000)
@@ -214,11 +237,14 @@ export async function fetchMetadataReview(uri: string, signal?: AbortSignal): Pr
   if (!response.ok) return { problems: [`Metadata URL returned HTTP ${response.status}.`], image: null, links: [] }
   const text = await response.text()
   if (text.length > 100_000) return { problems: ['Metadata file is unusually large.'], image: null, links: [] }
+  let review: MetadataReview
   try {
-    return reviewMetadata(JSON.parse(text))
+    review = reviewMetadata(JSON.parse(text))
   } catch {
     return { problems: ['Metadata is not valid JSON.'], image: null, links: [] }
   }
+  if (review.image) review.problems.push(...(await checkImage(review.image, signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000))))
+  return review
 }
 
 export type EarlyBuyers = { count: number; checked: number; share: number }

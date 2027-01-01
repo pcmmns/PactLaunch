@@ -20,6 +20,8 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - MIT repository license for source code (owner to confirm; brand assets excluded).
 - Shareable launch verification page (`?launch=MINT`) that reads mint and freeze authority from the chain, with a link from finalized launch receipts.
 
+- Launch page checks the metadata image's content type and size from response headers (skipped when the browser blocks the request).
+
 ## In progress
 
 - Experimental Pump.fun unsigned transaction and devnet simulation (`devkit/pump.ts`). It cannot sign or submit.
@@ -30,7 +32,6 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 - Verify metadata content on the shared launch page, and metadata authority for classic Token mints.
 - Burned LP evidence in reports (needs a RugCheck sample showing a burned pool's `lp.holders`).
 - Stronger sniper checks (per-buyer transaction analysis); the launch page has a first-slot heuristic only.
-- Fetch and check the metadata image itself (type, size); links are format-checked only.
 
 ## Later, needs review first
 

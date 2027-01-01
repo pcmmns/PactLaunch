@@ -102,3 +102,11 @@ test('Token-2022 transfer fee and permanent delegate extensions are detected', a
   assert.deepEqual(parseExtensions(Uint8Array.from([...base, ...tlv(18, new Uint8Array(64))])), { transferFeeBps: null, permanentDelegate: false })
   assert.equal(parseExtensions(mint()), undefined)
 })
+
+test('image headers flag non-image types and oversized files only when present', async () => {
+  const { reviewImageHeaders } = await import('../lib/launchcheck')
+  assert.deepEqual(reviewImageHeaders('image/png', '1200'), [])
+  assert.deepEqual(reviewImageHeaders(null, null), [])
+  assert.equal(reviewImageHeaders('text/html; charset=utf-8', null).length, 1)
+  assert.equal(reviewImageHeaders('image/gif', '9000000').length, 1)
+})
