@@ -7,12 +7,18 @@ const endpoint = 'https://api.devnet.solana.com';
 let id = 0;
 async function rpc(method, params = []) {
   const requestId = ++id;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: requestId, method, params }),
-    signal: AbortSignal.timeout(20_000),
-  });
+  let response;
+  // The public devnet endpoint rate-limits (HTTP 429); retry with backoff.
+  for (let attempt = 0; ; attempt++) {
+    response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: requestId, method, params }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if ((response.status !== 429 && response.status < 500) || attempt >= 5) break;
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+  }
   if (!response.ok) throw Error(`${method}: devnet returned HTTP ${response.status}`);
   const result = await response.json();
   if (result.jsonrpc !== '2.0' || result.id !== requestId || result.error || !('result' in result))
