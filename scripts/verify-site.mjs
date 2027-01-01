@@ -4,13 +4,13 @@ import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { policyWord, signingMode } from './signing-mode.mjs'
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
 const seal = process.argv[2] === '--seal'
 const sumFile = 'SHA256SUMS'
 const policyFile = 'signing-policy.txt'
-const mode = process.env.PACT_DEVNET_SIGNING ?? 'enabled'
-assert(['enabled', 'paused'].includes(mode), 'PACT_DEVNET_SIGNING must be enabled or paused')
+const mode = policyWord(signingMode())
 
 const files = readdirSync(dist, { recursive: true, withFileTypes: true }).flatMap((entry) => {
   assert(entry.isDirectory() || entry.isFile(), 'Only regular files and directories are allowed')

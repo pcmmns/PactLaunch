@@ -22,6 +22,7 @@ Status as of December 31, 2026. Nothing here is a commitment to a date. No mainn
 
 - Launch page checks the metadata image's content type and size from response headers (skipped when the browser blocks the request).
 - Devkit network settings (RPC URL, genesis hash, explorer links) live in one `Cluster` descriptor (`devkit/cluster.ts`). Devnet is the only cluster and behaviour is unchanged.
+- `VOUCHFORGE_SIGNING=paused|devnet` build switch (`scripts/signing-mode.mjs`). The old `PACT_DEVNET_SIGNING` still works and `mainnet` is refused.
 
 ## In progress
 
