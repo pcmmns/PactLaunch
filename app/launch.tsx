@@ -97,7 +97,7 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
               {review === 'unreadable' && <li>Metadata file could not be read from this browser.</li>}
               {review && review !== 'unreadable' && (
                 <li className={review.problems.length ? 'bad' : 'good'}>
-                  {review.problems.length ? 'Metadata issues: ' + review.problems.join(' ') : 'Metadata file and links look well formed.'}
+                  {review.problems.length ? 'Metadata issues: ' + review.problems.join(' ') : 'Metadata file, links and image headers look well formed.'}
                 </li>
               )}
               {facts.extensions?.transferFeeBps != null && (
@@ -126,7 +126,7 @@ export function LaunchPage({ mint, nav }: { mint: string; nav: (view: string) =>
               <li>Network: Solana devnet</li>
             </ul>
             <p className="padFine">
-              This reads public chain data. Holder shares count token accounts, so one owner may hold several. Metadata checks cover authorities and the format of the file and its links. It does not verify the image itself, the team or any off-chain claim.
+              This reads public chain data. Holder shares count token accounts, so one owner may hold several. Metadata checks cover authorities and the format of the file and its links. It reads only the image's type and size, not its content, and does not verify the team or any off-chain claim.
             </p>
             <div className="padShare">
               <button
