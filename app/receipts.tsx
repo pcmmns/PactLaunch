@@ -56,13 +56,13 @@ export function Receipts({ book }: { book: Book }) {
     void poll()
     const timer = window.setInterval(poll, 20000)
     window.addEventListener('vouchforge:receipt', read)
-    window.addEventListener('pactlaunch:receipt', read)
+    window.addEventListener('vouchforge:receipt', read)
     window.addEventListener('storage', read)
     return () => {
       stopped = true
       clearInterval(timer)
       window.removeEventListener('vouchforge:receipt', read)
-      window.removeEventListener('pactlaunch:receipt', read)
+      window.removeEventListener('vouchforge:receipt', read)
       window.removeEventListener('storage', read)
     }
   }, [])
