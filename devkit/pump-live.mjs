@@ -31,28 +31,52 @@ const recent = await rpc('getSignaturesForAddress', [
 ]);
 let owner;
 const seen = new Set();
-for (const { signature, err } of recent) {
-  if (err) continue;
-  let record;
+async function checkCandidate(address) {
+  if (typeof address !== 'string' || seen.has(address)) return false;
+  seen.add(address);
   try {
-    record = await rpc('getTransaction', [
-      signature, { commitment: 'confirmed', encoding: 'json', maxSupportedTransactionVersion: 0 },
-    ]);
-  } catch { continue; }
-  const message = record?.transaction?.message;
-  const signers = message?.accountKeys?.slice(0, message?.header?.numRequiredSignatures ?? 1) ?? [];
-  for (const address of signers) {
-    if (typeof address !== 'string' || seen.has(address)) continue;
-    seen.add(address);
-    if (!PublicKey.isOnCurve(new PublicKey(address))) continue;
+    if (!PublicKey.isOnCurve(new PublicKey(address))) return false;
     const account = (await rpc('getAccountInfo', [address, { commitment: 'confirmed', encoding: 'base64' }])).value;
-    if (account && !account.executable && account.owner === '11111111111111111111111111111111' &&
-        account.lamports >= 100_000_000) {
-      owner = address;
-      break;
+    return Boolean(account && !account.executable && account.owner === '11111111111111111111111111111111' &&
+      account.lamports >= 100_000_000);
+  } catch { return false; }
+}
+try {
+  const recent = await rpc('getSignaturesForAddress', [
+    '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P',
+    { commitment: 'confirmed', limit: 100 },
+  ]);
+  for (const { signature, err } of recent) {
+    if (err) continue;
+    let record;
+    try {
+      record = await rpc('getTransaction', [
+        signature, { commitment: 'confirmed', encoding: 'json', maxSupportedTransactionVersion: 0 },
+      ]);
+    } catch { continue; }
+    const message = record?.transaction?.message;
+    const signers = message?.accountKeys?.slice(0, message?.header?.numRequiredSignatures ?? 1) ?? [];
+    for (const address of signers) if (await checkCandidate(address)) { owner = address; break; }
+    if (owner) break;
+  }
+} catch { /* fall back to recent block fee payers below */ }
+// Fallback: fee payers of recent devnet blocks, in case Pump activity is sparse or RPC is flaky.
+if (!owner) {
+  const slot = await rpc('getSlot', [{ commitment: 'finalized' }]);
+  for (let s = slot; s > slot - 40 && !owner; s--) {
+    let block;
+    try {
+      block = await rpc('getBlock', [s, {
+        commitment: 'finalized', transactionDetails: 'accounts', rewards: false, maxSupportedTransactionVersion: 0,
+      }]);
+    } catch { continue; }
+    for (const tx of block?.transactions ?? []) {
+      if (tx.meta?.err) continue;
+      for (const { pubkey, signer } of tx.transaction?.accountKeys ?? [])
+        if (signer && await checkCandidate(pubkey)) { owner = pubkey; break; }
+      if (owner) break;
     }
   }
-  if (owner) break;
 }
 if (!owner) throw Error('No funded public devnet system wallet found for unsigned simulation.');
 const mint = Keypair.generate().publicKey.toBase58();
