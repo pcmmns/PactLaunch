@@ -74,7 +74,6 @@ export function saveReceipt(value: Receipt) {
   storage.setItem(k, s);
   if (storage.getItem(k) !== s) throw Error('Receipt could not be saved. Signing paused.');
   window.dispatchEvent(new Event(changeEvent));
-  window.dispatchEvent(new Event('vouchforge:receipt'));
   return value;
 }
 
