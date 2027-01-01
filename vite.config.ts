@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { defineConfig } from 'vite'
+import { policyWord, signingMode } from './scripts/signing-mode.mjs'
 
 export default defineConfig({
   base: './',
@@ -26,7 +27,7 @@ export default defineConfig({
         server.middlewares.use('/signing-policy.txt', (_req, res) => {
           res.setHeader('Content-Type', 'text/plain')
           res.setHeader('Cache-Control', 'no-store')
-          const mode = process.env.PACT_DEVNET_SIGNING ?? 'enabled'
+          const mode = policyWord(signingMode())
           res.end(mode === 'enabled' ? 'VouchForge devnet enabled local-preview\n' : 'paused\n')
         })
       },
